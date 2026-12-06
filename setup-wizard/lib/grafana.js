@@ -6,7 +6,11 @@ const { baseUrl } = require('./nodered');
 const { toSwitchingLayout } = require('../../grafana/dynamic-layout');
 
 // NFKD splits 'ü' into 'u' + combining diaeresis; the second replace drops the diaeresis
-const slug = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 28).replace(/^-|-$/g, '') || 'user';
+// ä/ö/ü/ß are written out like in the table prefix (Müller -> mueller), so "Müller" and "Muller"
+// get different dashboards instead of overwriting each other (Pascal, 2026-12-06).
+const slug = (s) => String(s || '').toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 28).replace(/^-|-$/g, '') || 'user';
 
 async function call(cfg, method, path, body) {
   const url = baseUrl(cfg.url);
@@ -20,9 +24,9 @@ async function call(cfg, method, path, body) {
     });
   } catch (err) {
     const code = err.cause?.code || err.name;
-    if (code === 'ECONNREFUSED') throw new Error(`Unter ${url} läuft kein Grafana. Stimmen IP-Adresse und Port?`);
-    if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`);
-    throw new Error(`${url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`);
+    if (code === 'ECONNREFUSED') throw new Error(`Unter ${url} läuft kein Grafana. Stimmen IP-Adresse und Port?`, { cause: err });
+    if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`, { cause: err });
+    throw new Error(`${url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`, { cause: err });
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) throw new Error('Grafana: Benutzername oder Passwort falsch.');
@@ -202,4 +206,4 @@ async function enableViewSwitch(cfg, uid, log) {
   }
 }
 
-module.exports = { testGrafana, setupGrafana, ensureEchartsPlugin, whoAmI, enableViewSwitch };
+module.exports = { slug, testGrafana, setupGrafana, ensureEchartsPlugin, whoAmI, enableViewSwitch };

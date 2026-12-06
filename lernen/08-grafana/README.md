@@ -14,12 +14,12 @@
 Grafana
  ├─ Datenquelle "Planeten-Erdbeben (planeten_erdbeben)"   ← WIE kommt Grafana an die Daten? (Host, Port, Login)
  └─ Dashboard "Planeten & Erdbeben (Pascal)"               ← eine Seite
-     ├─ Panel "Pipeline"              (Stat)               ┐
-     ├─ Panel "Sky at the selected…"  (Canvas)             │  jedes Panel = eine SQL-Abfrage + eine Darstellung
-     ├─ Panel "Earthquakes"           (Geomap)             │
-     ├─ Panel "Solar system …"        (Business Charts)    │  (Plugin)
-     ├─ Panel "Moon phase …"          (Bar chart)          │
-     └─ Panel "Correlation finder"    (Bar chart, Tabelle) ┘
+     ├─ Panel "Pipeline"                   (Stat)               ┐
+     ├─ Panel "Himmel beim gewählten …"    (Canvas)             │  jedes Panel = eine SQL-Abfrage + eine Darstellung
+     ├─ Panel "Erdbeben (M ≥ …)"           (Geomap)             │
+     ├─ Panel "Sonnensystem beim …"        (Business Charts)    │  (Plugin)
+     ├─ Panel "Mondphase: Erdbeben vs. …"  (Bar chart)          │
+     └─ Panel "Zusammenhang-Finder"        (Bar chart, Tabelle) ┘
 ```
 | Begriff | Was |
 |---|---|
@@ -32,12 +32,15 @@ Grafana speichert **keine** Erdbeben-Daten. Es fragt jedes Mal neu bei der Daten
 
 ## 2. Variablen
 
-Oben im Dashboard sind Auswahlfelder (Min. magnitude, Body, Aspect orb, View, Correlation, Step, Aftershocks).
-In den Abfragen stehen dafür Platzhalter:
+Oben im Dashboard sind Auswahlfelder (Datenquelle, Mindest-Magnitude, Himmelskörper, Orbis °, Zusammenhang,
+Schritt °, Nachbeben, in Grafana 13 auch Ansicht). In den Abfragen stehen dafür Platzhalter:
 ```sql
 WHERE bp.body = '$body' AND e.magnitude >= $minmag
 ```
-Bevor Grafana die Abfrage abschickt, ersetzt es `$body` durch die Auswahl, z. B. `Moon`.
+Bevor Grafana die Abfrage abschickt, ersetzt es `$body` durch die Auswahl. Oben steht „Mond“, in die Abfrage kommt
+aber `Moon`: Jede Auswahl hat einen **angezeigten Text** (deutsch) und einen **Wert** (englisch, so wie er in der
+Datenbank steht). Genauso zeigt Grafana englische Namen aus der Datenbank (`Moon`, `Aries`, `trine`) über
+**Value mappings** deutsch an (Mond, Widder, Trigon). Das SQL in `queries.sql` muss dafür nichts übersetzen.
 Das ist einfaches **Text-Ersetzen**. Darum stehen um `'$body'` Anführungszeichen (es ist ein Text) und um `$minmag` nicht.
 
 `$ds` ist eine besondere Variable vom Typ „Datenquelle“: Damit kann man dasselbe Dashboard mit einer anderen
@@ -45,12 +48,12 @@ Datenbank benutzen.
 
 `$event` ist eine **versteckte** Variable (Typ „Text box“). Man setzt sie nicht oben, sondern durch einen
 Klick auf ein Erdbeben in der Karte: Der **Daten-Link** des Karten-Panels öffnet dasselbe Dashboard noch einmal,
-mit `var-event=<id>` in der Adresse. Das Panel „Sky at the selected earthquake“ zeigt dann dieses Beben, ohne
-Auswahl das neueste. Weil jeder `var-event=...` in die Adresse tippen kann, steht in der Abfrage
+mit `var-event=<id>` in der Adresse. Das Panel „Himmel beim gewählten Erdbeben (sonst beim neuesten)“ zeigt dann dieses
+Beben, ohne Auswahl das neueste. Der Link **„Neuestes Beben“** oben rechts leert `$event` wieder. Weil jeder `var-event=...` in die Adresse tippen kann, steht in der Abfrage
 `${event:sqlstring}` (Grafana setzt den Wert in Anführungszeichen und entschärft `'`) und
 `CAST(... AS UNSIGNED)` (macht eine Zahl daraus). So kann niemand über die Adresse eigenes SQL einschleusen.
 
-`$view` (Earth map / Solar system) schaltet zwischen Karte und Sonnensystem um. Dafür hat Grafana 13
+`$view` („Ansicht“: Erdkarte / Sonnensystem) schaltet zwischen Karte und Sonnensystem um. Dafür hat Grafana 13
 **Ein-/Ausblende-Regeln** („show/hide rules“): Eine Zeile des Dashboards ist nur sichtbar, wenn eine Variable
 einen bestimmten Wert hat. Das gibt es nur im neuen Dashboard-Format (Schema v2). Der Setup-Assistent lädt
 deshalb erst das klassische Dashboard hoch, lässt Grafana es in v2 übersetzen und ordnet die Panels in
@@ -67,7 +70,7 @@ und im Dashboard (`timezone: 'utc'`). Wenn ein Teil davon lokale Zeit benutzt, v
 1–2 Stunden.
 
 Die Vergleichsdiagramme benutzen den Zeitbereich absichtlich **nicht**: Kontroll-Events haben zufällige Zeiten
-und würden sonst teilweise herausgefiltert. Ausnahme: Der „Correlation finder“ wählt die **Beben** nach dem
+und würden sonst teilweise herausgefiltert. Ausnahme: Der „Zusammenhang-Finder“ wählt die **Beben** nach dem
 Zeitbereich aus und nimmt deren Kontroll-Events dazu, egal wann sie liegen. So kann man ein Ergebnis aus einem
 Jahr in einem anderen Jahr prüfen.
 
@@ -105,7 +108,7 @@ im Setup-Assistenten aus. Sie brauchen dann **nicht** das Datenbank-Passwort fü
      GROUP BY DATE(time_utc) ORDER BY time
      ```
    - Aufgabe B, Typ „Stat“: durchschnittliche Tiefe der Beben ab `$minmag`. Schreibe das SQL selbst.
-   - Aufgabe C: Ändere oben die Variable „Min. magnitude“ und beobachte, welche Panels sich ändern. Warum nicht alle?
+   - Aufgabe C: Ändere oben die Variable „Mindest-Magnitude“ und beobachte, welche Panels sich ändern. Warum nicht alle?
    - Speichern. (Denk dran: Das Setup überschreibt das Dashboard beim nächsten Lauf.
      Für Dauerhaftes: **Save as** mit neuem Namen.)
 
@@ -118,7 +121,7 @@ im Setup-Assistenten aus. Sie brauchen dann **nicht** das Datenbank-Passwort fü
 
 | Beobachtung | Ursache |
 |---|---|
-| Panel zeigt „No data“ | Abfrage liefert 0 Zeilen: Zeitbereich zu klein? Variable zu streng? SQL in Einheit 06 testen |
+| Panel zeigt „No data“ oder „Noch keine Beben …“ | Abfrage liefert 0 Zeilen: Zeitbereich zu klein? Variable zu streng? SQL in Einheit 06 testen |
 | Rotes Dreieck oben links im Panel | SQL-Fehler: draufzeigen, Meldung lesen |
 | „Data source connected, but no data“ / „db query error“ | Datenbank erreichbar, aber Tabelle/Spalte falsch oder kein Recht |
 | Datenquelle testen: „dial tcp …:3306: connect: connection refused“ | Grafana erreicht die Datenbank nicht. Adresse **aus Sicht des Grafana-Servers** prüfen (Einheit 10) |

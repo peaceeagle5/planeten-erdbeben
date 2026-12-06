@@ -10,12 +10,12 @@ fall-1: b
 #   a) Ein anderes Programm benutzt Port 3000   b) Grafana-Passwort falsch   c) Datenbank läuft nicht
 fall-2: a
 
-# Fall 3: „Mein Dashboard ist leer, Pipeline zeigt quakes 0, pending 0.“
+# Fall 3: „Mein Dashboard ist leer, Pipeline zeigt Erdbeben 0, warten 0.“
 #         Im Node-RED-Debug-Fenster steht: ENOTFOUND earthquake.usgs.gov
 #   a) Die Datenbank ist voll   b) Grafana hat keine Rechte   c) Der Pi hat kein Internet / DNS
 fall-3: c
 
-# Fall 4: „Pipeline zeigt pending 1200, und es werden nicht weniger.“
+# Fall 4: „Pipeline zeigt warten 1200, und es werden nicht weniger.“
 #   a) USGS ist down   b) Teil 2 des Flows (Berechnung) läuft nicht   c) Grafana-Zeitbereich zu klein
 fall-4: b
 

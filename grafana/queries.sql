@@ -18,20 +18,20 @@
 -- =====================================================================
 SELECT id AS event_id, time_utc AS time, latitude, longitude, magnitude, depth_km, place, moon_phase_deg
 FROM events
-WHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= $minmag;
+WHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2));
 
 -- =====================================================================
 -- 2) Bar chart: quakes vs. control by Moon phase (8 phases)
 -- =====================================================================
-SELECT ELT(bin + 1, 'New', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
-                    'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent') AS phase,
+SELECT ELT(bin + 1, 'Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond',
+                    'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel') AS phase,
        quakes_pct, control_pct
 FROM (
   SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,
          100 * SUM(kind = 'earthquake') / SUM(SUM(kind = 'earthquake')) OVER () AS quakes_pct,
          100 * SUM(kind = 'control')    / SUM(SUM(kind = 'control'))    OVER () AS control_pct
   FROM events
-  WHERE sky_computed = 1 AND magnitude >= $minmag
+  WHERE sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))
   GROUP BY bin
 ) t
 ORDER BY bin;
@@ -39,31 +39,35 @@ ORDER BY bin;
 -- =====================================================================
 -- 3) Bar chart: zodiac sign of the selected body ($body), quakes vs. control
 -- =====================================================================
-SELECT bp.zodiac_sign AS sign,
+SELECT ELT(FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+                 'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'),
+           'Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau',
+           'Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische') AS sign,
        100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,
        100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct
 FROM body_positions bp
 JOIN events e ON e.id = bp.event_id
-WHERE bp.body = '$body' AND e.magnitude >= $minmag
+WHERE bp.body = ${body:sqlstring} AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))
 GROUP BY bp.zodiac_sign
-ORDER BY FIELD(sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
-                     'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces');
+ORDER BY FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+                              'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces');
 
 -- =====================================================================
 -- 4) Table: aspects that differ most between quakes and controls
 --    pct = share of events that had this aspect within $orb degrees
+--    Three columns (body_a, aspect, body_b) so Grafana can show each word in German.
 -- =====================================================================
-SELECT aspect, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n
+SELECT body_a, aspect, body_b, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n
 FROM (
-  SELECT CONCAT(a.body_a, ' ', a.aspect, ' ', a.body_b) AS aspect,
+  SELECT a.body_a, a.aspect, a.body_b,
          100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events
-             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= $minmag) AS quakes_pct,
+             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS quakes_pct,
          100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events
-             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= $minmag) AS control_pct,
+             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS control_pct,
          COUNT(*) AS n
   FROM aspects a
   JOIN events e ON e.id = a.event_id
-  WHERE e.magnitude >= $minmag AND a.orb_deg <= $orb
+  WHERE e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND a.orb_deg <= CAST(${orb:sqlstring} AS DECIMAL(4,2))
   GROUP BY a.body_a, a.aspect, a.body_b
   HAVING COUNT(*) >= 30
 ) t
@@ -74,19 +78,19 @@ LIMIT 20;
 -- 5) Bar chart: Moon above vs. below the horizon at the quake location
 --    (tests a local effect rather than a global one)
 -- =====================================================================
-SELECT IF(bp.above_horizon, 'Moon above horizon', 'Moon below horizon') AS moon,
+SELECT IF(bp.above_horizon, 'Mond über dem Horizont', 'Mond unter dem Horizont') AS moon,
        100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,
        100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct
 FROM body_positions bp
 JOIN events e ON e.id = bp.event_id
-WHERE bp.body = 'Moon' AND e.magnitude >= $minmag
+WHERE bp.body = 'Moon' AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))
 GROUP BY bp.above_horizon;
 
 -- =====================================================================
 -- 6) Canvas panel: the selected quake (latest if none) and its sky (one wide row;
 --    bind Canvas text elements to these field names)
 -- =====================================================================
-SELECT IF(${event:sqlstring} = '', 'Latest earthquake', 'Selected earthquake') AS selection,
+SELECT IF(${event:sqlstring} = '', 'Neuestes Erdbeben', 'Gewähltes Erdbeben') AS selection,
   e.time_utc, e.place, e.magnitude, e.depth_km, ROUND(e.moon_phase_deg, 1) AS moon_phase_deg,
   MAX(CASE WHEN bp.body = 'Sun'     THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Sun,
   MAX(CASE WHEN bp.body = 'Moon'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Moon,
@@ -121,7 +125,7 @@ SELECT latitude, longitude, code AS plate
 FROM plate_points;
 
 -- =====================================================================
--- 9) Bar chart: earthquakes per tectonic plate (time range, M >= $minmag)
+-- 9) Bar chart: earthquakes per tectonic plate (time range, M >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)))
 --    ST_Contains finds the plate whose outline contains the quake.
 --    IGNORE INDEX: with the spatial index MariaDB 11.8 sometimes fails ("Update locks cannot be
 --    acquired during a READ UNCOMMITTED transaction", e.g. at M >= 7). 52 plates need no index.
@@ -129,7 +133,7 @@ FROM plate_points;
 SELECT p.name AS plate, COUNT(*) AS quakes
 FROM events e
 JOIN plates p IGNORE INDEX (sp_geom) ON ST_Contains(p.geom, POINT(e.longitude, e.latitude))
-WHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= $minmag
+WHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))
 GROUP BY p.code, p.name
 ORDER BY quakes DESC
 LIMIT 15;
@@ -191,11 +195,12 @@ WHERE id = IF(${event:sqlstring} = '',
 WITH quakes AS (
   SELECT e.source_id
   FROM events e
-  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= $minmag AND $__timeFilter(e.time_utc)
+  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND $__timeFilter(e.time_utc)
     AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (
       SELECT 1 FROM events s
       WHERE s.kind = 'earthquake' AND s.id <> e.id
-        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND s.time_utc < e.time_utc))
+        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND (s.time_utc < e.time_utc
+             OR (s.time_utc = e.time_utc AND s.source_id < e.source_id))))
         AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY
         AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))
 ),

@@ -4,36 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planeten &amp; Erdbeben – Setup</title>
+<script>
+  // Theme before the first paint (no light flash in dark mode): the saved choice, otherwise the system setting.
+  // Same rule and the same storage key as the Lern-Cockpit, so both tools follow one choice.
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem('lc.theme'); } catch { /* private mode */ }
+    const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : system;
+  })();
+</script>
+<link rel="stylesheet" href="/fonts.css">
 <style>
+  /* "Sunny Side Up" like the Lern-Cockpit (parchment, plum, amber, burgundy, green, sea): pupils use both
+     tools in the same lesson, so they look like one product. Ratios checked: text ≥ 4.5:1, edges ≥ 3:1. */
   :root {
-    --bg: #f5f6f8; --card: #ffffff; --text: #1c2330; --muted: #5d6778; --line: #d9dde4;
-    --accent: #3b5bdb; --accent-text: #ffffff; --ok: #2b8a3e; --warn: #c77700; --err: #c92a2a;
-    --ok-bg: #ebfbee; --warn-bg: #fff4e6; --err-bg: #fff5f5; --input: #ffffff; --code: #eef0f4;
+    --bg: #fdf3c7; --card: #fef8dd; --text: #6b3a6e; --muted: #7a5a76; --line: #e2a12366;
+    --accent: #e2a123; --accent-text: #800020; --accent-ink: #8a5d06; --link: #800020;
+    --ok: #2f6b3f; --warn: #7f5608; --err: #800020;
+    --ok-bg: #2f6b3f17; --warn-bg: #e2a12326; --err-bg: #80002012; --input: #fef8dd; --code: #f9e8ae;
+    --field-line: #9a7d95; /* input edges: 3.4:1 (WCAG 1.4.11) */
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: Lato, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #12151b; --card: #1b2029; --text: #e4e7ec; --muted: #9aa3b2; --line: #2e3542;
-      --accent: #5c7cfa; --accent-text: #ffffff; --ok: #51cf66; --warn: #fcc419; --err: #ff6b6b;
-      --ok-bg: #14281a; --warn-bg: #2b2210; --err-bg: #2d1515; --input: #12151b; --code: #252b36;
-    }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #241626; --card: #2e1d30; --text: #f3e6c4; --muted: #c4ad9a; --line: #e2a12340;
+    --accent: #e2a123; --accent-text: #3d0815; --accent-ink: #f0b94a; --link: #f0b94a;
+    --ok: #8cc79a; --warn: #f0b94a; --err: #f2a7b8;
+    --ok-bg: #8cc79a1c; --warn-bg: #e2a12324; --err-bg: #f2a7b81c; --input: #241626; --code: #1d111e;
+    --field-line: #8f7a8a; /* 4.0:1 */
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.55 var(--sans); }
   main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
+  h1, h2, h3 { font-family: var(--serif); font-variant-numeric: lining-nums; }
+  h1 { font-size: 32px; font-weight: 600; margin: 0 0 4px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .theme-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; flex: none; color: var(--accent-ink); background: transparent; }
+  .theme-btn svg { width: 20px; height: 20px; }
+  .theme-btn .sun, :root[data-theme="dark"] .theme-btn .moon { display: none; }
+  :root[data-theme="dark"] .theme-btn .sun { display: block; }
   .lead { color: var(--muted); margin: 0 0 20px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
-  .card h2 { font-size: 17px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  .card h2 { font-size: 22px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 10px; }
   .card h2 .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 14px; flex: none; }
   .card .hint { color: var(--muted); font-size: 13.5px; margin: 6px 0 12px; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); cursor: pointer; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
-  label.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+  label.f, div.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
   input[type=text], input[type=password], input[type=number], select {
-    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%;
+    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--field-line); border-radius: 6px; padding: 7px 9px; width: 100%;
   }
-  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  input:focus, select:focus { outline: 2px solid var(--accent-ink); outline-offset: -1px; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  input[type=checkbox] { accent-color: var(--accent-ink); }
   .big input { font-size: 18px; padding: 10px 12px; }
   button { font: inherit; border-radius: 6px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
   button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; padding: 11px 20px; font-size: 16px; }
@@ -51,21 +77,25 @@
   .steps li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
   .steps li:last-child { border-bottom: 0; }
   .steps .ic { width: 20px; flex: none; text-align: center; font-weight: 700; }
-  .s-ok .ic { color: var(--ok); } .s-err .ic { color: var(--err); } .s-warn .ic { color: var(--warn); } .s-running .ic { color: var(--accent); }
+  .s-ok .ic { color: var(--ok); } .s-err .ic { color: var(--err); } .s-warn .ic { color: var(--warn); } .s-running .ic { color: var(--accent-ink); }
   pre.log { background: var(--code); border-radius: 6px; padding: 10px; font-size: 12.5px; max-height: 220px; overflow: auto; white-space: pre-wrap; margin: 12px 0 0; }
-  .links a { color: var(--accent); font-weight: 600; }
+  .links a { color: var(--link); font-weight: 600; }
   .links p { margin: 6px 0; }
   .stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 10px; }
   .stats div { font-size: 13px; color: var(--muted); }
   .stats b { display: block; font-size: 22px; color: var(--text); }
   h3.sub { font-size: 14.5px; margin: 16px 0 0; }
-  .pw { display: flex; gap: 4px; }
+  .pw { display: flex; gap: 4px; align-items: center; } /* input keeps its normal height next to the 44 px button */
   .pw input { flex: 1; min-width: 0; }
-  .pw .eye { padding: 4px 8px; }
+  /* small helpers on the 4/8/16/24 spacing scale (instead of inline styles) */
+  .m-0 { margin: 0; } .mt-0 { margin-top: 0; } .mt-8 { margin-top: 8px; } .end { align-self: flex-end; } #msg-sql { white-space: pre-wrap; } /* id, not class: show() rewrites className */
+  h3.sub { font-size: 15px; margin: 16px 0 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pw .eye { padding: 4px 8px; min-width: 44px; min-height: 44px; } /* 44 px: big enough to tap */
   table.scan { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
   table.scan th, table.scan td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
   table.scan th { color: var(--muted); font-weight: 500; font-size: 13px; }
-  table.scan td button { padding: 4px 10px; }
+  table.scan td button { padding: 4px 10px; min-height: 44px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
   .hidden { display: none !important; }
   textarea { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); background: var(--input);
@@ -83,18 +113,25 @@
   .checklist code { display: block; margin-top: 4px; font-size: 12.5px; white-space: pre-wrap; }
   ol.howto { margin: 8px 0; padding-left: 22px; font-size: 14px; } ol.howto li { margin-bottom: 4px; }
   .mode { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-  .mode select { width: auto; }
+  .mode { flex-wrap: wrap; }
+  .mode select { width: auto; max-width: 100%; min-width: 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Planeten &amp; Erdbeben – Setup</h1>
+  <div class="top">
+    <h1>Planeten &amp; Erdbeben – Setup</h1>
+    <button class="theme-btn" id="themeBtn" type="button" title="Auf dunkel umschalten" aria-label="Auf dunkel umschalten">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    </button>
+  </div>
   <p class="lead">Richtet Datenbank, Node-RED und Grafana automatisch ein. Danach sammelt Node-RED Erdbeben von USGS
     und berechnet für jedes Beben die Stellung von Sonne, Mond und Planeten.</p>
 
   <!-- Server address -->
   <section class="card">
-    <h2><span class="num">★</span> Wer bist du, und wo ist der Server?</h2>
+    <h2><span class="num">★</span> Wer bist du und wo ist der Server?</h2>
     <p class="hint">Dein Name steht später im Node-RED-Tab und im Titel deines Grafana-Dashboards. So sieht jede:r,
       wem was gehört. Die IP-Adresse des Raspberry Pi füllt alle Adressfelder unten automatisch.</p>
     <div class="grid big">
@@ -103,7 +140,7 @@
     </div>
     <div class="row">
       <button type="button" id="preset-docker">Lokale Docker-Umgebung</button>
-      <span class="hint" style="margin:0">Füllt alles für <code>docker compose up -d</code> auf diesem PC aus (Werte aus <code>compose.yaml</code>, Ports aus <code>.env</code>).</span>
+      <span class="hint m-0">Füllt alles für <code>docker compose up -d</code> auf diesem PC aus (Werte aus <code>compose.yaml</code>, Ports aus <code>.env</code>).</span>
     </div>
     <p class="hint" id="preset-info" aria-live="polite"></p>
   </section>
@@ -133,7 +170,7 @@
         frag deine Lehrkraft. Das Passwort wird nirgends gespeichert.</p>
       <div class="grid">
         <label class="f">Datenbank-Benutzer<input type="text" id="db-user" autocomplete="off"></label>
-        <label class="f">Datenbank-Passwort<span class="pw"><input type="password" id="db-password" autocomplete="off"><button type="button" class="eye" data-eye="db-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="db-password">Datenbank-Passwort</label><span class="pw"><input type="password" id="db-password" autocomplete="off"><button type="button" class="eye" data-eye="db-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <details>
         <summary>Erweitert: Adresse der Datenbank aus Sicht von Node-RED und Grafana</summary>
@@ -145,7 +182,7 @@
         </div>
       </details>
       <div class="row"><button data-test="db">Verbindung testen</button></div>
-      <div class="msg" id="msg-db"></div>
+      <div class="msg" role="status" id="msg-db"></div>
 
       <div id="tables-box" class="hidden">
         <h3 class="sub" id="tables-title">Deine Tabellen</h3>
@@ -153,7 +190,7 @@
           <p class="hint">Das ist das SQL für deine Tabellen, schon mit deinem Präfix. Kopieren und unten in das Feld einfügen,
             oder in ein anderes SQL-Programm (HeidiSQL, DBeaver, VS Code, <code>mariadb</code> im Terminal). Lies beim Einfügen
             mit: Was bedeuten <code>PRIMARY KEY</code>, <code>UNIQUE</code> und <code>FOREIGN KEY</code>?</p>
-          <div class="row" style="margin-top:0"><button type="button" id="sql-copy">SQL kopieren</button></div>
+          <div class="row mt-0"><button type="button" id="sql-copy">SQL kopieren</button></div>
           <pre class="sql" id="schema-sql"></pre>
         </div>
         <div id="task-write" class="hidden">
@@ -166,12 +203,12 @@
         <h3 class="sub">Dein SQL</h3>
         <p class="hint">Hier schreiben oder einfügen, dann „Ausführen“. Wird in diesem Browser gespeichert. Mehrere Befehle mit
           <code>;</code> trennen. Ändern statt neu anlegen: <code>ALTER TABLE</code>.</p>
-        <textarea id="sql-input" rows="12" spellcheck="false" placeholder="CREATE TABLE ..."></textarea>
+        <textarea id="sql-input" aria-label="Deine CREATE-TABLE-Befehle" rows="12" spellcheck="false" placeholder="CREATE TABLE ..."></textarea>
         <div class="row">
           <button type="button" id="sql-run">Ausführen</button>
           <button type="button" id="tables-check">Tabellen prüfen</button>
         </div>
-        <div class="msg" id="msg-sql" style="white-space:pre-wrap"></div>
+        <div class="msg" role="status" id="msg-sql"></div>
         <ul class="checklist" id="check-result"></ul>
       </div>
     </div>
@@ -184,7 +221,7 @@
       <label class="toggle"><input type="checkbox" id="step-nodered" checked> einrichten</label>
     </div>
     <div class="body">
-      <label class="mode" style="margin-top:8px">Wie?
+      <label class="mode mt-8">Wie?
         <select id="nodered-mode">
           <option value="auto">automatisch einrichten</option>
           <option value="export">Flow als JSON exportieren und selbst importieren</option>
@@ -196,7 +233,7 @@
         <label class="f">Adresse<input type="text" id="nodered-host" data-auto="host"></label>
         <label class="f">Dein Port<input type="number" id="nodered-port" placeholder="z. B. 1893"></label>
         <label class="f">Benutzer (nur falls Login aktiv)<input type="text" id="nodered-user" autocomplete="off"></label>
-        <label class="f">Passwort (nur falls Login aktiv)<span class="pw"><input type="password" id="nodered-password" autocomplete="off"><button type="button" class="eye" data-eye="nodered-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="nodered-password">Passwort (nur falls Login aktiv)</label><span class="pw"><input type="password" id="nodered-password" autocomplete="off"><button type="button" class="eye" data-eye="nodered-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <details id="scan-box">
         <summary>Port vergessen? Mein Node-RED finden</summary>
@@ -204,27 +241,27 @@
         <div class="row">
           <label class="f">von Port<input type="number" id="scan-from" value="1880"></label>
           <label class="f">bis Port<input type="number" id="scan-to" value="1999"></label>
-          <button type="button" id="scan" style="align-self:flex-end">Suchen</button>
+          <button type="button" id="scan" class="end">Suchen</button>
         </div>
-        <div class="msg" id="msg-scan"></div>
-        <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th></th></tr></thead><tbody></tbody></table>
+        <div class="msg" role="status" id="msg-scan"></div>
+        <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th><span class="sr-only">Auswahl</span></th></tr></thead><tbody></tbody></table>
       </details>
       <div class="row"><button data-test="nodered">Verbindung testen</button></div>
-      <div class="msg" id="msg-nodered"></div>
-      <label class="toggle hidden" id="overwrite-wrap" style="margin-top:8px"><input type="checkbox" id="nodered-overwrite">
+      <div class="msg" role="status" id="msg-nodered"></div>
+      <label class="toggle hidden mt-8" id="overwrite-wrap"><input type="checkbox" id="nodered-overwrite">
         <span>Trotzdem überschreiben: das ist wirklich mein Node-RED</span></label>
       </div>
       <div id="export-box" class="hidden">
         <p class="hint">Der Flow kommt mit deinen Werten: Datenbank-Adresse aus Sicht von Node-RED (oben bei der Datenbank,
           „Erweitert“), Datenbankname und dein Tabellen-Präfix. Benutzer und Passwort der Datenbank stehen <b>nicht</b> darin,
           die trägst du in Node-RED ein.</p>
-        <div class="row" style="margin-top:0">
+        <div class="row mt-0">
           <button type="button" id="flow-make">Flow erzeugen</button>
           <button type="button" id="flow-copy" disabled>Kopieren</button>
           <button type="button" id="flow-download" disabled>Herunterladen</button>
         </div>
-        <div class="msg" id="msg-flow"></div>
-        <textarea id="flow-json" rows="8" readonly class="hidden" style="margin-top:8px"></textarea>
+        <div class="msg" role="status" id="msg-flow"></div>
+        <textarea id="flow-json" aria-label="Node-RED-Flow als JSON zum Kopieren" rows="8" readonly class="hidden mt-8"></textarea>
         <ol class="howto">
           <li>Node-RED im Browser öffnen. Fehlt der MySQL-Knoten: Menü ☰ → <b>Palette verwalten</b> → <b>Installieren</b> →
             <code>node-red-node-mysql</code> suchen und installieren.</li>
@@ -254,11 +291,11 @@
       <p class="hint">Melde dich mit deinem eigenen Grafana-Benutzer an. Das Passwort wird nirgends gespeichert.</p>
       <div class="grid">
         <label class="f">Grafana-Benutzer<input type="text" id="grafana-user" autocomplete="off"></label>
-        <label class="f">Grafana-Passwort<span class="pw"><input type="password" id="grafana-password" autocomplete="off"><button type="button" class="eye" data-eye="grafana-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="grafana-password">Grafana-Passwort</label><span class="pw"><input type="password" id="grafana-password" autocomplete="off"><button type="button" class="eye" data-eye="grafana-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <div class="row"><button data-test="grafana">Verbindung testen</button></div>
-      <div class="msg" id="msg-grafana"></div>
-      <div class="grid hidden" id="ds-wrap" style="margin-top:10px">
+      <div class="msg" role="status" id="msg-grafana"></div>
+      <div class="grid hidden mt-8" id="ds-wrap">
         <label class="f">Datenquelle für dein Dashboard<select id="grafana-ds"></select></label>
       </div>
     </div>
@@ -269,8 +306,8 @@
     <h2><span class="num">4</span> Einrichten</h2>
     <p class="hint">Testet alle Verbindungen und richtet danach alles ein. Kann gefahrlos mehrmals ausgeführt werden.</p>
     <div class="row"><button class="primary" id="install">Alles einrichten</button></div>
-    <ul class="steps hidden" id="steps"></ul>
-    <div class="msg" id="msg-install"></div>
+    <ul class="steps hidden" id="steps" role="status" aria-label="Fortschritt der Einrichtung"></ul>
+    <div class="msg" role="status" id="msg-install"></div>
     <details class="hidden" id="log-wrap"><summary>Details</summary><pre class="log" id="log"></pre></details>
   </section>
 
@@ -279,15 +316,16 @@
     <h2><span class="num">✓</span> Fertig</h2>
     <div class="links" id="links"></div>
     <div class="stats" id="stats"></div>
-    <h3 style="font-size:15px;margin:18px 0 0">Ältere Erdbeben laden (Backfill)</h3>
-    <p class="hint">Für aussagekräftige Vergleiche braucht es viele Beben. Ein Jahr mit Magnitude ≥ 5 sind etwa 1500 Beben;
-      Node-RED berechnet danach in wenigen Minuten alle Positionen. Jahre nacheinander laden.</p>
+    <h3 class="sub">Ältere Erdbeben laden (Backfill)</h3>
+    <p class="hint">Für aussagekräftige Vergleiche braucht es viele Beben. Ein Jahr mit Magnitude ≥ 4,5 sind etwa 8500 Beben
+      (wie bei den Live-Daten, die auch ab 4,5 kommen). Node-RED braucht dafür etwa eine halbe Stunde. Jahre nacheinander laden;
+      das laufende Jahr füllt die Lücke bis heute.</p>
     <div class="row">
       <label class="f">Jahr<select id="bf-year"></select></label>
-      <label class="f">Mindest-Magnitude<select id="bf-mag"><option>4.5</option><option selected>5</option><option>6</option></select></label>
-      <button id="backfill" style="align-self:flex-end">Erdbeben laden</button>
+      <label class="f">Mindest-Magnitude<select id="bf-mag"><option selected>4.5</option><option>5</option><option>6</option></select></label>
+      <button id="backfill" class="end">Erdbeben laden</button>
     </div>
-    <div class="msg" id="msg-backfill"></div>
+    <div class="msg" role="status" id="msg-backfill"></div>
   </section>
 
   <footer><button id="quit">Setup beenden</button></footer>
@@ -337,6 +375,8 @@ function prefixFromName(name) {
   if (!/^[a-z]/.test(p)) p = `t${p}`.slice(0, 23);
   return `${p}_`;
 }
+// Same rule and text as nameProblem() in shared/tables.js (Pascal's decision 5).
+const LATIN_NAME = 'Bitte deinen Namen in lateinischen Buchstaben eintragen (z. B. „Olga“ statt „Ольга“). Daraus entstehen deine eigenen Tabellen und dein Dashboard.';
 const prefixEl = $('db-tablePrefix');
 prefixEl.dataset.manual = prefixEl.value !== prefixFromName($('owner').value) ? '1' : '';
 function showPrefix() {
@@ -387,11 +427,31 @@ $('preset-docker').addEventListener('click', async () => {
 
 // The database login is always needed (Node-RED writes into it), so only Node-RED/Grafana cards grey out.
 function syncCards() {
-  for (const s of ['nodered', 'grafana']) $(`card-${s}`).classList.toggle('disabled-card', !$(`step-${s}`).checked);
+  for (const s of ['nodered', 'grafana']) {
+    const on = $(`step-${s}`).checked;
+    $(`card-${s}`).classList.toggle('disabled-card', !on);
+    // switched off: not just faded out, also out of reach for Tab and screen readers
+    $(`card-${s}`).querySelector('.body').inert = !on;
+  }
+}
+// ---- light / dark switch (same key as the Lern-Cockpit); the head script set the start value
+{
+  const root = document.documentElement;
+  const btn = $('themeBtn');
+  const label = () => { const t = `Auf ${root.dataset.theme === 'dark' ? 'hell' : 'dunkel'} umschalten`; btn.title = t; btn.setAttribute('aria-label', t); };
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('lc.theme', root.dataset.theme); } catch { /* private mode: lasts until reload */ }
+    label();
+  });
+  label();
 }
 document.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
   const input = $(b.dataset.eye);
-  input.type = input.type === 'password' ? 'text' : 'password';
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  const text = show ? 'Passwort verbergen' : 'Passwort anzeigen';
+  b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', text); b.title = text;
 }));
 // a different port or address means a different Node-RED: ask again before overwriting
 for (const id of ['nodered-host', 'nodered-port']) $(id).addEventListener('input', () => {
@@ -425,6 +485,7 @@ function config() {
 }
 function missing(section, c) {
   if (!c.owner) return 'Bitte ganz oben deinen Namen eintragen.';
+  if (!prefixFromName(c.owner)) return LATIN_NAME;
   if (section === 'nodered' && !$('nodered-port').value.trim()) return 'Bitte den Port deines Node-RED eintragen (oder unten „Mein Node-RED finden“).';
   if (section === 'db') {
     if (!c.db.password && !c.db.user) return 'Bitte die Anmeldung an der Datenbank eintragen (Benutzer und Passwort).';
@@ -445,7 +506,12 @@ async function api(path, body) {
   if (res.status === 403) throw new Error('Die Setup-Sitzung ist abgelaufen. Bitte das Setup-Programm neu starten.');
   return res;
 }
-function show(id, kind, text) { const el = $(id); el.className = `msg ${kind}`; el.textContent = text; }
+function show(id, kind, text) {
+  const el = $(id);
+  el.className = `msg ${kind}`;
+  el.setAttribute('role', kind === 'err' ? 'alert' : 'status'); // screen readers announce the result
+  el.textContent = text;
+}
 
 // ---- connection tests -------------------------------------------------------
 async function runTest(section) {
@@ -520,7 +586,7 @@ document.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('clic
 }));
 
 // ---- install ------------------------------------------------------------------
-const STEP_LABELS = { db: 'Datenbank', nodered: 'Node-RED', grafana: 'Grafana', verify: 'Erster Datentest' };
+const STEP_LABELS = { db: 'Datenbank', nodered: 'Node-RED', grafana: 'Grafana', verify: 'Erste Daten angekommen?' };
 const ICONS = { ok: '✓', err: '✗', warn: '!', running: '…', pending: '·' };
 function setStep(id, status, message) {
   let li = $(`st-${id}`);
@@ -562,9 +628,14 @@ $('install').addEventListener('click', async () => {
   // 2. install, streaming progress
   show('msg-install', 'info', 'Richte ein ... bitte warten.');
   let done = null;
+  let failedMsg = null; // an "error" line from the server
   try {
     // re-read: the tests may have filled the Grafana data source list
     const res = await api('/api/install', config());
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `Der Setup-Server hat mit Fehler ${res.status} geantwortet.`);
+    }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
@@ -576,22 +647,35 @@ $('install').addEventListener('click', async () => {
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i); buf = buf.slice(i + 1);
         if (!line) continue;
-        const ev = JSON.parse(line);
+        let ev;
+        try { ev = JSON.parse(line); } catch { logLine(line); continue; } // not a progress line: just show it
         if (ev.type === 'step') { setStep(ev.id, ev.status, ev.message); logLine(`[${ev.id}] ${ev.message}`); }
         else if (ev.type === 'log') logLine(ev.message);
         else if (ev.type === 'error') {
           logLine('FEHLER: ' + ev.message);
           document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
           show('msg-install', 'err', ev.message);
+          failedMsg = ev.message;
         } else if (ev.type === 'done') done = ev;
       }
     }
   } catch (err) {
+    failedMsg = err.message;
     show('msg-install', 'err', err.message);
   }
   $('install').disabled = false;
+  if (!done) {
+    // no "done": whatever was still running did not finish (error line, exception or cut-off stream)
+    document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
+  }
+  if (!done && !failedMsg) {
+    // the stream ended without "done" and without an error: never leave "bitte warten" standing
+    show('msg-install', 'err', 'Die Einrichtung wurde unterbrochen (keine Antwort mehr vom Setup-Programm). Läuft das Setup-Fenster noch? Dann bitte noch einmal „Alles einrichten“ klicken.');
+  }
   if (done) {
-    show('msg-install', done.verified === false ? 'warn' : 'ok', 'Einrichtung abgeschlossen.');
+    show('msg-install', done.verified === false ? 'warn' : 'ok', done.verified === false
+      ? 'Einrichtung abgeschlossen, aber es sind noch keine berechneten Erdbeben da (Grund: siehe Schritt „Erste Daten angekommen?“). In 1–2 Minuten im Dashboard nachschauen.'
+      : 'Einrichtung abgeschlossen.');
     showDone(c, done);
   }
 });
@@ -612,7 +696,7 @@ function showDone(c, result) {
   $('backfill').disabled = !c.steps.nodered;
   if (!c.steps.nodered) {
     show('msg-backfill', 'info', $('nodered-mode').value === 'export'
-      ? 'Du hast den Flow selbst importiert: Im Node-RED-Editor auf den Knopf links am Node „Backfill 2025 M5+“ klicken (Jahr per Doppelklick ändern).'
+      ? 'Du hast den Flow selbst importiert: Im Node-RED-Editor auf den Knopf links am Node „Backfill 2025 M4.5+“ klicken (Jahr per Doppelklick ändern).'
       : 'Backfill braucht den Node-RED-Teil.');
   }
   clearInterval(statusTimer);
@@ -631,8 +715,11 @@ async function refreshStatus(c) {
     }
   } catch { /* ignore */ }
 }
-const thisYear = new Date().getFullYear();
-for (let y = thisYear - 1; y >= 1990; y--) $('bf-year').add(new Option(y, y));
+// The running year too (fills the gap up to today). UTC like the server check in lib/nodered.js.
+const thisYear = new Date().getUTCFullYear();
+for (let y = thisYear; y >= 1990; y--) {
+  $('bf-year').add(new Option(y, y));
+}
 $('backfill').addEventListener('click', async () => {
   const c = config();
   $('backfill').disabled = true;
@@ -743,6 +830,7 @@ let flowFile = null;
 $('flow-make').addEventListener('click', async () => {
   const c = config();
   if (!c.owner) { show('msg-flow', 'err', 'Bitte ganz oben deinen Namen eintragen.'); return; }
+  if (!prefixFromName(c.owner)) { show('msg-flow', 'err', LATIN_NAME); return; }
   if (!c.db.host || !c.db.database) { show('msg-flow', 'err', 'Bitte oben bei der Datenbank Adresse und Datenbankname eintragen.'); return; }
   try {
     const r = await (await api('/api/flow', { db: c.db, owner: c.owner })).json();

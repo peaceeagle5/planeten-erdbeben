@@ -59,11 +59,11 @@ function progressText(p) {
 }
 
 function badge(p) {
-  if (!p?.total) return '<span class="badge" title="Noch nicht geprüft">–</span>';
+  if (!p?.total) return '<span class="badge" title="Noch nicht geprüft" aria-label="noch nicht geprüft">–</span>';
   let cls = '';
   if (p.pass === p.total) cls = 'ok';
   else if (p.pass > 0) cls = 'part';
-  return `<span class="badge ${cls}" title="${progressText(p)}">${p.pass}/${p.total}</span>`;
+  return `<span class="badge ${cls}" title="${progressText(p)}" aria-label="${progressText(p)}">${p.pass}/${p.total}</span>`;
 }
 
 function inFilter(u) {
@@ -80,12 +80,16 @@ function navItem(unit, num, title, extra = {}) {
   if (S.view.unit === unit) cls.push('on');
   if (extra.dim) cls.push('dim');
   const tip = extra.title ? ` title="${esc(extra.title)}"` : '';
-  return `<button class="${cls.join(' ')}" data-unit="${unit ?? ''}"${tip}>`
+  const current = S.view.unit === unit ? ' aria-current="page"' : '';
+  return `<button class="${cls.join(' ')}" data-unit="${unit ?? ''}"${tip}${current}>`
     + `<span class="num">${num}</span><span class="t">${esc(title)}</span>${extra.badge ?? ''}</button>`;
 }
 
 function renderNav() {
-  for (const b of $('filter').children) b.classList.toggle('on', b.dataset.f === S.filter);
+  for (const b of $('filter').children) {
+    b.classList.toggle('on', b.dataset.f === S.filter);
+    b.setAttribute('aria-pressed', String(b.dataset.f === S.filter));
+  }
   let html = navItem(null, '≡', 'Übersicht') + navItem('@spick', '✎', 'Spickzettel') + '<div class="sep"></div>';
   for (const u of S.units.filter(inFilter)) {
     const reading = S.filter === 'fisi' && u.fisi === '○';
@@ -107,7 +111,8 @@ function tabButton([id, label]) {
   const dirtyFile = isDirty() ? `file:${S.editor.path.split('/')[1]}` : null;
   const dot = id === dirtyFile ? ' <span class="dot">●</span>' : '';
   const on = S.view.tab === id ? 'on' : '';
-  return `<button class="${on}" data-tab="${esc(id)}">${esc(label)}${dot}</button>`;
+  const current = on ? ' aria-current="true"' : '';
+  return `<button class="${on}" data-tab="${esc(id)}"${current}>${esc(label)}${dot}</button>`;
 }
 
 function renderHead() {
@@ -161,6 +166,23 @@ function setDirty(dirty) {
   renderHead();
 }
 
+/**
+ * Themed replacement for alert()/confirm(): the native <dialog> keeps focus inside, closes on Esc and
+ * blocks the page behind it. Resolves true for the main button, false for "Abbrechen" or Esc.
+ */
+function ask({ title, text, ok = 'OK', cancel = null }) {
+  const d = $('ask');
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askOk').textContent = ok;
+  $('askCancel').textContent = cancel ?? '';
+  $('askCancel').hidden = !cancel;
+  d.returnValue = '';
+  d.showModal();
+  (cancel ? $('askCancel') : $('askOk')).focus(); // safe default: never start on the destructive button
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }));
+}
+
 async function save() {
   if (!isDirty()) return true;
   try {
@@ -169,23 +191,27 @@ async function save() {
     setDirty(false);
     return true;
   } catch (err) {
-    alert(`Speichern fehlgeschlagen: ${err.message}`);
+    await ask({ title: 'Speichern fehlgeschlagen', text: err.message });
     return false;
   }
 }
 
 async function resetToTemplate(path) {
   const name = path.split('/')[1];
-  const question = `Deine Version von ${name} wird durch die leere Vorlage ersetzt.\n`
-    + 'Sie wird vorher in meine-uebungen/.cockpit/sicherungen gesichert.\n\nWirklich?';
-  if (!confirm(question)) return;
+  const sure = await ask({
+    title: `${name} zurücksetzen?`,
+    text: `Deine Version von ${name} wird durch die leere Vorlage ersetzt.\n`
+      + 'Sie wird vorher in meine-uebungen/.cockpit/sicherungen gesichert.',
+    ok: 'Vorlage wiederherstellen', cancel: 'Abbrechen',
+  });
+  if (!sure) return;
   try {
     const result = await api('/api/reset', { path });
     S.editor = null;
     await render();
     term.info(`Vorlage wiederhergestellt. Deine alte Version: meine-uebungen/${result.backup}`);
   } catch (err) {
-    alert(err.message);
+    await ask({ title: 'Zurücksetzen fehlgeschlagen', text: err.message });
   }
 }
 
@@ -197,10 +223,11 @@ async function renderEditor(c, u, name) {
   c.innerHTML = `<div class="editor-bar"><span class="name">meine-uebungen/${esc(path)}</span><span class="state" id="edState"></span>
     <span class="spacer"></span>
     <button id="edReset" title="Ersetzt die Datei durch die leere Vorlage. Deine Version wird vorher gesichert.">Vorlage wiederherstellen</button>
-    <button id="edSave">Speichern (Strg+S)</button></div>
+    <button id="edSave">Speichern (Strg/Cmd+S)</button></div>
+    <p class="ed-keys" id="edKeys">Tab rückt ein. Zum Verlassen des Editors: erst Esc, dann Tab.</p>
     <div class="editor"><div class="gutter" id="gutter"></div><div class="code-wrap">
     <pre class="code hl" id="hl" aria-hidden="true"></pre>
-    <textarea class="code" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
+    <textarea class="code" id="ed" aria-label="Übungsdatei bearbeiten" aria-describedby="edKeys" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
   const ed = $('ed');
   const gutter = $('gutter');
   const hl = $('hl');
@@ -223,8 +250,14 @@ async function renderEditor(c, u, name) {
     hl.scrollTop = ed.scrollTop;
     hl.scrollLeft = ed.scrollLeft;
   });
+  // In code, Tab means "indent", so the editor keeps it. Keyboard users still need a way out (WCAG 2.1.2
+  // "no keyboard trap"): Esc first, then Tab moves on to the next control, like in VS Code and CodeMirror.
+  let leaveOnTab = false;
+  ed.addEventListener('blur', () => { leaveOnTab = false; });
   ed.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || e.shiftKey) return;
+    if (e.key === 'Escape') { leaveOnTab = true; return; }
+    if (e.key !== 'Tab') { leaveOnTab = false; return; }
+    if (e.shiftKey || leaveOnTab) return; // let the browser move the focus
     e.preventDefault();
     ed.setRangeText('  ', ed.selectionStart, ed.selectionEnd, 'end');
     ed.dispatchEvent(new Event('input'));
@@ -313,6 +346,9 @@ async function render() {
   renderNav();
   renderHead();
   const c = $('content');
+  // On a slow Pi the file takes a moment: say so instead of showing the old page as if frozen.
+  c.setAttribute('aria-busy', 'true');
+  const slow = setTimeout(() => { c.innerHTML = '<div class="doc"><p class="loading">Lädt …</p></div>'; }, 300);
   try {
     await renderContent(c);
     const target = S.view.anchor && document.getElementById(S.view.anchor);
@@ -321,6 +357,9 @@ async function render() {
     S.view.anchor = null;
   } catch (err) {
     c.innerHTML = `<div class="doc"><div class="note warn">${esc(err.message)}</div></div>`;
+  } finally {
+    clearTimeout(slow);
+    c.removeAttribute('aria-busy');
   }
 }
 
@@ -341,10 +380,10 @@ async function openProjectFile(target, anchor) {
     $('modalTitle').textContent = target;
     const name = target.split('/').at(-1);
     $('modalBody').innerHTML = target.endsWith('.md') ? `<div class="doc">${md(content, base)}</div>` : `<pre class="view">${highlight(content, langForFile(name))}</pre>`;
-    $('modal').classList.add('open');
+    openModal();
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
   } catch (err) {
-    alert(err.message);
+    await ask({ title: 'Datei kann nicht angezeigt werden', text: err.message });
   }
 }
 
@@ -358,7 +397,7 @@ function unitLink(u, name, anchor) {
 }
 
 function followLink(target, anchor) {
-  $('modal').classList.remove('open');
+  closeModal({ restoreFocus: false }); // the link moves on to another page anyway
   if (target === 'lernen/README.md' || target === 'lernen') return go({ unit: null, tab: 'readme', anchor });
   if (target === 'lernen/spickzettel.md') return go({ unit: '@spick', tab: 'readme', anchor });
   const parts = target.split('/');
@@ -422,8 +461,20 @@ function checkUnit(dir) {
 // ---------------------------------------------------------------------------
 // Wiring
 // ---------------------------------------------------------------------------
-function closeModal() {
+let focusBeforeModal = null;
+/** Opens the file viewer as a real dialog: the page behind is inert, focus goes to "Schließen". */
+function openModal() {
+  focusBeforeModal = document.activeElement;
+  $('modal').classList.add('open');
+  document.querySelector('.app').inert = true;
+  $('modalClose').focus();
+}
+function closeModal({ restoreFocus = true } = {}) {
+  if (!$('modal').classList.contains('open')) return;
   $('modal').classList.remove('open');
+  document.querySelector('.app').inert = false;
+  if (restoreFocus) focusBeforeModal?.focus?.({ preventScroll: true });
+  focusBeforeModal = null;
 }
 
 function onDocumentClick(e) {
@@ -470,6 +521,15 @@ function setupResizer() {
     };
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
+  });
+  // Keyboard: focus the bar, then arrow up/down makes the terminal bigger/smaller.
+  $('resizer').addEventListener('keydown', (e) => {
+    const step = { ArrowUp: 20, ArrowDown: -20 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const h = Math.max(80, Math.min(window.innerHeight - 160, box.offsetHeight + step));
+    box.style.height = `${h}px`;
+    store.set('termHeight', h);
   });
 }
 
@@ -539,7 +599,10 @@ function wire() {
 }
 
 function showFatal(html) {
-  document.body.innerHTML = `<p style="padding:24px">${html}</p>`;
+  // Keep the theme (body styles stay) and always say what to do next.
+  document.body.innerHTML = `<div class="doc fatal"><h1>Lern-Cockpit</h1><div class="note warn" role="alert">${html}</div>`
+    + '<p>Wenn das nicht hilft: im Terminalfenster des Lern-Cockpits Strg+C drücken und es neu starten '
+    + '(<code>npm run lernen:ui</code> oder das Lern-Cockpit-Programm). Dann die neue Adresse aus dem Fenster öffnen.</p></div>';
 }
 
 /** Warns when Node.js is missing or too old: the terminal needs it for node --test and npm. */
@@ -571,7 +634,7 @@ async function main() {
   term.info('Probier zum Beispiel:  node --test "01-js-werkzeuge/*.test.js"   ·   npm run lernen   ·   hilfe');
   nodeWarning();
   await render();
-  $('termIn').focus();
+  $('termIn').focus({ preventScroll: true }); // on a phone the page starts at the top, not at the terminal
 }
 
 // For the browser tests (scratch scripts call these through the console).

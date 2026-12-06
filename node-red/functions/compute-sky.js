@@ -1,10 +1,15 @@
 // Input: msg.event = {id, latitude, longitude, time_iso}.
 // Computes the sky with computeSky() (src/planets.js, inserted above this code when the
-// flow is built; "Astronomy" comes from the astronomy-engine module in the Setup tab)
+// flow is built; "Astronomy" comes from the astronomy-engine module in this node's libs)
 // and outputs SQL messages for body_positions, aspects and marking the event as done.
 // REPLACE keeps it idempotent if an event is ever processed twice.
 // TABLE_PREFIX: set on the tab (double-click the tab), e.g. "anna_" -> table anna_body_positions.
 const T = env.get('TABLE_PREFIX') || '';
+// The prefix goes straight into SQL, so check it here too (same rule as shared/tables.js).
+if (T && !/^[a-z][a-z0-9_]{0,23}_$/.test(T)) {
+  node.error(`TABLE_PREFIX "${T}" ist ungültig: nur a-z, 0-9 und _, mit Buchstabe vorne und _ am Ende (z. B. anna_).`);
+  return null;
+}
 const ev = msg.event;
 let sky;
 try {
@@ -38,5 +43,11 @@ if (sky.aspects.length) {
     ['event_id', 'body_a', 'body_b', 'aspect', 'separation_deg', 'orb_deg'],
     sky.aspects.map((a) => [ev.id, a.bodies[0], a.bodies[1], a.aspect, a.separationDeg, a.orbDeg])));
 }
-msgs.push({ topic: `UPDATE ${T}events SET moon_phase_deg = ?, sky_computed = 1 WHERE id = ?`, payload: [sky.moonPhaseDeg, ev.id] });
+// Marked done only if all positions really arrived. The mysql node sends each message on its own: if the
+// REPLACE failed (or has not run yet), this UPDATE changes nothing and the event is retried on the next poll.
+msgs.push({
+  topic: `UPDATE ${T}events SET moon_phase_deg = ?, sky_computed = 1 WHERE id = ? ` +
+    `AND (SELECT COUNT(*) FROM ${T}body_positions WHERE event_id = ?) >= ?`,
+  payload: [sky.moonPhaseDeg, ev.id, ev.id, sky.bodies.length],
+});
 return [msgs];

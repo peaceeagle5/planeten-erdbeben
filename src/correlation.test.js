@@ -10,7 +10,7 @@ function pair({ q, ctl, time = Date.UTC(2025, 0, 1) + (seq * 7 * DAY), lat = (se
   seq++;
   const id = `us${seq}`;
   const body = (alt, eclLon, dist, helioDist) => ({ alt, eclLon, dist, helioDist });
-  const bodies = (phase) => ({ Sun: body(10, 0, 1, null), Moon: body(phase - 90, phase, 0.0026, 1) });
+  const bodies = (phase) => ({ Sun: body(10, 0, 1, null), Moon: body(phase - 90, phase, 0.0026, 1), Saturn: body(20, (phase * 7) % 360, 9 + phase / 360, 9.5) });
   return [
     { kind: 'earthquake', sourceId: id, pairedWith: null, time, lat, lon, mag, moonPhase: q, bodies: bodies(q) },
     { kind: 'control', sourceId: `ctrl-${id}`, pairedWith: id, time: time - 400 * DAY, lat, lon, mag, moonPhase: ctl, bodies: bodies(ctl) },
@@ -79,7 +79,10 @@ test('scan corrects for the number of tests; replicate checks a second period', 
   const rows = [];
   for (let i = 0; i < 400; i++) rows.push(...pair({ q: (i * 37) % 360, ctl: (i * 53) % 360, time: Date.UTC(2025, 0, 1) + i * DAY }));
   const s = c.scan(rows, { step: 30, declustered: false });
-  assert.equal(s.tests, 34, 'Moon: altitude 6 + phase 12 + Sun angle 6 + distance 5, Mercury distance from the Sun 5');
+  // Moon: altitude 6 + phase 12 + Sun angle 6 + distance 5. The test data has no Mercury,
+  // so "Mercury distance from the Sun" is empty and not counted as a test.
+  assert.equal(s.tests, 29);
+  assert.ok(s.empty.some((e) => e.body === 'Mercury'));
   for (const r of s.results) assert.ok(r.pAll >= (r.best?.p ?? 1));
   const periods = [{ from: Date.UTC(2025, 0, 1), to: Date.UTC(2025, 6, 1) }, { from: Date.UTC(2025, 6, 1), to: Date.UTC(2026, 3, 1) }];
   const rep = c.replicate(rows, { metric: 'moon-phase', step: 30, declustered: false }, periods);
@@ -91,6 +94,7 @@ test('fair only when the data covers several cycles: Moon yes, Saturn no', () =>
   for (let i = 0; i < 400; i++) rows.push(...pair({ q: (i * 37) % 360, ctl: (i * 53) % 360, time: Date.UTC(2025, 0, 1) + i * 1.7 * DAY }));
   assert.equal(c.compare(rows, { metric: 'moon-phase', declustered: false }).fair, true);
   const saturn = c.compare(rows, { metric: 'dist-earth', body: 'Saturn', declustered: false });
+  assert.equal(saturn.comparable, true, 'Saturn has data – it is unfair because of its long cycle');
   assert.equal(saturn.fair, false);
   assert.ok(saturn.cycleDays > 370);
   const s = c.scan(rows, { declustered: false });
@@ -105,3 +109,22 @@ test('declustering: weaker quakes near a stronger one drop out, distant or later
   assert.deepEqual(c.decluster(list).map((x) => x.sourceId), ['7-0-38', '6-10--20', '5-100-38']);
 });
 
+
+test('empty control group: no NaN, p = 1 and marked as not comparable', () => {
+  const rows = [];
+  for (let i = 0; i < 50; i++) rows.push(...pair({ q: (i * 47) % 360, ctl: null }));
+  const r = c.compare(rows, { metric: 'moon-phase', step: 30, declustered: false });
+  assert.equal(r.quakes, 50);
+  assert.equal(r.controls, 0);
+  assert.ok(!Number.isNaN(r.chi) && !Number.isNaN(r.p), `chi ${r.chi}, p ${r.p}`);
+  assert.equal(r.p, 1);
+  assert.equal(r.fair, false);
+});
+
+test('decluster: exact duplicates (same magnitude, same time) keep exactly one', () => {
+  const t = Date.UTC(2025, 5, 1);
+  const a = { sourceId: 'us1', time: t, lat: 10, lon: 20, mag: 6 };
+  const b = { sourceId: 'us2', time: t, lat: 10, lon: 20, mag: 6 };
+  assert.deepEqual(c.decluster([a, b]).map((q) => q.sourceId), ['us1']);
+  assert.deepEqual(c.decluster([b, a]).map((q) => q.sourceId), ['us1']);
+});

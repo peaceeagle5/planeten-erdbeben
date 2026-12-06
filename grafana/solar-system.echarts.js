@@ -33,7 +33,12 @@ const r = (au) => {
   for (let k = 1; k < STEPS.length; k++) if (au <= STEPS[k]) return k - 1 + (au - STEPS[k - 1]) / (STEPS[k] - STEPS[k - 1]);
   return 9 + (au - STEPS[9]) / 9.41;
 };
-const COLOR = { Earth: '#5794f2', Mars: '#ff7383', Jupiter: '#e0b27a', Saturn: '#e8d18b' };
+// Sunny Side Up colours: sea Earth, rose Mars, amber Sun; the database names stay English, labels are German.
+const SUN = '#e2a123';
+const COLOR = { Earth: '#3a8aa1', Mars: '#c2405a', Jupiter: '#d9a066', Saturn: '#e0c27a' };
+const DE = { Sun: 'Sonne', Moon: 'Mond', Mercury: 'Merkur', Venus: 'Venus', Earth: 'Erde', Mars: 'Mars', Jupiter: 'Jupiter',
+  Saturn: 'Saturn', Uranus: 'Uranus', Neptune: 'Neptun', Pluto: 'Pluto' };
+const de = (b) => DE[b] || b;
 const SIZE = { Earth: 13, Jupiter: 16, Saturn: 14 };
 
 const orbits = Object.values(ORBIT).map((a) => ({
@@ -45,8 +50,8 @@ const orbits = Object.values(ORBIT).map((a) => ({
 const planets = bodies.map((b, i) => ({
   name: b, value: [r(dist[i]), lon[i]], dist: dist[i], lon: lon[i],
   symbolSize: SIZE[b] || 9,
-  itemStyle: { color: COLOR[b] || '#c7d0d9', borderColor: b === selected ? '#fade2a' : 'transparent', borderWidth: 3 },
-  label: { show: true, position: 'right', formatter: b, color: b === 'Earth' || b === selected ? text : muted, fontSize: 11 },
+  itemStyle: { color: COLOR[b] || '#c7d0d9', borderColor: b === selected ? SUN : 'transparent', borderWidth: 3 },
+  label: { show: true, position: 'right', formatter: de(b), color: b === 'Earth' || b === selected ? text : muted, fontSize: 11 },
 }));
 
 // Line of sight: from the Earth to the selected body = the direction in which we see it.
@@ -73,16 +78,16 @@ chart.on('click', (p) => {
 return {
   backgroundColor: 'transparent',
   title: {
-    text: place || 'No earthquake',
-    subtext: stillComputing ? 'Positions seen from the Sun are still being computed (Node-RED) ...' : when + (mag ? '   ·   M ' + mag : ''),
+    text: place || 'Kein Erdbeben',
+    subtext: stillComputing ? 'Die Positionen von der Sonne aus werden noch berechnet (Node-RED) …' : when + (mag ? '   ·   M ' + mag : ''),
     left: 'center', top: 4,
     textStyle: { color: text, fontSize: 14, fontWeight: 500 }, subtextStyle: { color: muted },
   },
   tooltip: {
     trigger: 'item',
     formatter: (p) => (p.data && p.data.dist !== undefined
-      ? '<b>' + p.data.name + '</b><br>' + p.data.dist.toFixed(3) + ' AU from the Sun<br>longitude ' + p.data.lon.toFixed(1) + '°'
-      : p.seriesName === 'Sun' ? '<b>Sun</b>' : ''),
+      ? '<b>' + de(p.data.name) + '</b><br>' + p.data.dist.toFixed(3) + ' AE von der Sonne<br>Länge ' + p.data.lon.toFixed(1) + '°'
+      : p.seriesName === 'Sun' ? '<b>Sonne</b>' : ''),
   },
   polar: { radius: '78%', center: ['50%', '56%'] },
   angleAxis: {
@@ -94,9 +99,9 @@ return {
   series: [
     ...orbits,
     { name: 'Sun', type: 'scatter', coordinateSystem: 'polar', z: 3, data: [[0, 0]], symbolSize: 16,
-      itemStyle: { color: '#fade2a', shadowBlur: 20, shadowColor: '#fade2a' } },
+      itemStyle: { color: SUN, shadowBlur: 20, shadowColor: SUN } },
     { name: 'Line of sight', type: 'line', coordinateSystem: 'polar', silent: true, showSymbol: false, z: 2,
-      data: sight, lineStyle: { color: '#fade2a', width: 1.5, type: 'dashed' } },
+      data: sight, lineStyle: { color: SUN, width: 1.5, type: 'dashed' } },
     { name: 'Planets', type: 'scatter', coordinateSystem: 'polar', z: 4, data: planets, cursor: 'pointer' },
   ],
 };

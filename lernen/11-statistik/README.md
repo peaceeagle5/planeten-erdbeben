@@ -16,7 +16,7 @@ stand Jupiter **die ganze Zeit** ungefähr im selben Zeichen, und dann passierte
 
 Deshalb gibt es zu jedem Beben ein **Kontroll-Event**: derselbe Ort, eine zufällige Zeit in den 2 Jahren davor.
 Die Kontroll-Events zeigen, wie die Planeten **ohne** einen Zusammenhang verteilt wären. Erst der **Unterschied**
-zwischen roten (Beben) und grauen (Kontrolle) Balken in Grafana ist interessant.
+zwischen rosa (Erdbeben) und blauen (Kontrolle) Balken in Grafana ist interessant.
 
 Das ist dasselbe Prinzip wie die **Kontrollgruppe** in einer Medikamentenstudie.
 
@@ -65,7 +65,10 @@ Faustregel: Die Daten müssen mindestens **4 Durchläufe** abdecken.
 Deine Zahlen sehen anders aus: je nachdem, welche Jahre du per Backfill geladen hast, und weil die Kontroll-Zeiten
 zufällig gewählt werden (ein Test in Docker ergab z. B. χ² = 86 statt 129, mit `--pro-tag` 8,15). Die Lehre bleibt
 dieselbe. Lade 2025, dann ist das
-Kamtschatka-Beben dabei.
+Kamtschatka-Beben dabei. Das Fallbeispiel stammt aus einem Backfill ab **Magnitude 5**. Heute lädt der Backfill
+standardmäßig ab **4,5** (wie die Live-Daten), das sind rund viermal so viele Beben (2025: etwa 8500). Wer Zahlen
+in der Größenordnung des Fallbeispiels möchte, wählt im Setup bei „Mindest-Magnitude“ die 5 oder ruft
+`analyse.js` bzw. `npm run korrelation` mit Mindest-Magnitude 5 auf.
 
 Der χ²-Test der Mondphase über **alle** Beben ergab:
 
@@ -106,7 +109,7 @@ Der Effekt verschwindet vollständig.
    prüfe: Bleibt es bei „nicht auffällig“?
 3. Der **Korrelations-Finder** macht alles auf einmal: beliebige Winkel und Abstände, Nachbeben nach Zeit und
    Ort entfernen (≤ 3 Tage, ≤ 300 km), p-Werte mit Korrektur für viele Tests, Gegenprobe in der zweiten
-   Hälfte der Daten, und er weigert sich bei unfairen Vergleichen:
+   Hälfte der Daten, und er warnt bei unfairen Vergleichen („⚠ Nicht aussagekräftig“; `--suche` lässt sie weg):
    ```
    npm run korrelation -- --minmag 5                                   # Mondphase in 30°-Schritten
    npm run korrelation -- --metrik sun-angle --koerper Moon --schritt 15
@@ -114,8 +117,9 @@ Der Effekt verschwindet vollständig.
    npm run korrelation -- --suche --minmag 5                           # alles durchprobieren
    npm run korrelation -- --minmag 5 --mit-nachbeben                   # zum Vergleich: mit Nachbeben
    ```
-   Im Dashboard gibt es dasselbe für den Mond: unten „Correlation finder“ mit „Correlation“, „Step“ und
-   „Aftershocks“ oben. Schalte „Aftershocks“ auf „All quakes“ und sieh zu, wie aus Zufall ein „Effekt“ wird.
+   Im Dashboard gibt es dasselbe für den Mond: unten der „Zusammenhang-Finder“, oben die Auswahlfelder
+   „Zusammenhang“, „Schritt °“ und „Nachbeben“. Schalte „Nachbeben“ von „Nur Hauptbeben“ auf „Alle Beben“ und
+   sieh zu, wie aus Zufall ein „Effekt“ wird.
    Die Rechnung steht in [src/correlation.js](../../src/correlation.js).
 
 ## So erklärst du es

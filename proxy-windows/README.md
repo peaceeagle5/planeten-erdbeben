@@ -34,6 +34,20 @@ Für den Raspberry Pi im Labor (Node-RED hinter dem Proxy) gilt [LABOR-PROXY.md]
 dafür ein **anderes Admin-Konto** angemeldet wird, kennt dessen npm den Proxy nicht und die Dateien in
 `node_modules` gehören dem falschen Konto.
 
+## Warum Adminrechte?
+
+Beide Skripte brauchen ein Konto mit **Adminrechten**. Das ist Absicht, denn sie ändern Dinge, die für den
+ganzen PC gelten und die Windows nur einem Admin erlaubt:
+
+| Skript | Was braucht Adminrechte | Warum |
+|---|---|---|
+| `install-pakete.cmd` | das ganze Skript (startet sich selbst „Als Administrator“ neu) | winget installiert Node.js und Git für **alle Benutzer** (meist nach `C:\Program Files`, mit Eintrag im System-`PATH`). Außerdem schaltet es die winget-Einstellung `BypassCertificatePinningForMicrosoftStore` kurz ein und danach wieder aus; winget-Einstellungen darf nur ein Admin ändern. |
+| `proxy-setup.cmd` | nur der Schritt „winget + Windows-Systemproxy“ (eigenes Fenster, fragt vorher `j/n`) | `netsh winhttp set proxy` setzt den **Systemproxy** für Windows-Dienste, und `winget settings` trägt den Proxy in winget ein. Beides gilt für den ganzen PC. |
+
+Der Rest von `proxy-setup.cmd` (Umgebungsvariablen, npm, git, pip) läuft als **normaler Benutzer**, damit die
+Einstellungen in deinem eigenen Profil landen. Darum das Skript nicht „Als Administrator“ starten, sondern nur
+die Admin-Abfrage bestätigen. Ohne Admin-Konto: Lehrkraft oder IT fragen.
+
 ## Prüfen
 
 ```

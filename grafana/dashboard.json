@@ -2,8 +2,8 @@
   "uid": "planeten-erdbeben",
   "title": "Planeten & Erdbeben",
   "tags": [
-    "earthquakes",
-    "planets"
+    "erdbeben",
+    "planeten"
   ],
   "timezone": "utc",
   "editable": true,
@@ -18,17 +18,18 @@
       {
         "type": "datasource",
         "name": "ds",
-        "label": "Data source",
+        "label": "Datenquelle",
         "query": "mysql",
         "hide": 0
       },
       {
         "type": "custom",
         "name": "minmag",
-        "label": "Min. magnitude",
-        "query": "4.5,5,6,7",
+        "label": "Mindest-Magnitude",
         "multi": false,
         "includeAll": false,
+        "query": "4.5,5,6,7",
+        "allowCustomValue": false,
         "current": {
           "text": "4.5",
           "value": "4.5"
@@ -59,27 +60,28 @@
       {
         "type": "custom",
         "name": "body",
-        "label": "Body",
-        "query": "Sun,Moon,Mercury,Venus,Mars,Jupiter,Saturn,Uranus,Neptune,Pluto",
+        "label": "Himmelskörper",
         "multi": false,
         "includeAll": false,
+        "query": "Sonne : Sun,Mond : Moon,Merkur : Mercury,Venus,Mars,Jupiter,Saturn,Uranus,Neptun : Neptune,Pluto",
+        "allowCustomValue": false,
         "current": {
-          "text": "Moon",
+          "text": "Mond",
           "value": "Moon"
         },
         "options": [
           {
-            "text": "Sun",
+            "text": "Sonne",
             "value": "Sun",
             "selected": false
           },
           {
-            "text": "Moon",
+            "text": "Mond",
             "value": "Moon",
             "selected": true
           },
           {
-            "text": "Mercury",
+            "text": "Merkur",
             "value": "Mercury",
             "selected": false
           },
@@ -109,7 +111,7 @@
             "selected": false
           },
           {
-            "text": "Neptune",
+            "text": "Neptun",
             "value": "Neptune",
             "selected": false
           },
@@ -123,10 +125,11 @@
       {
         "type": "custom",
         "name": "orb",
-        "label": "Aspect orb °",
-        "query": "1,2,4,8",
+        "label": "Orbis °",
         "multi": false,
         "includeAll": false,
+        "query": "1,2,4,8",
+        "allowCustomValue": false,
         "current": {
           "text": "8",
           "value": "8"
@@ -157,40 +160,42 @@
       {
         "type": "custom",
         "name": "metric",
-        "label": "Correlation",
+        "label": "Zusammenhang",
         "multi": false,
         "includeAll": false,
-        "hide": 0,
-        "query": "Moon phase : moon-phase,Moon height above the quake region : moon-altitude,Moon distance : moon-distance",
+        "query": "Mondphase : moon-phase,Mondhöhe über der Bebenregion : moon-altitude,Mondentfernung : moon-distance",
+        "allowCustomValue": false,
         "current": {
-          "text": "Moon phase",
+          "text": "Mondphase",
           "value": "moon-phase"
         },
         "options": [
           {
-            "text": "Moon phase",
+            "text": "Mondphase",
             "value": "moon-phase",
             "selected": true
           },
           {
-            "text": "Moon height above the quake region",
+            "text": "Mondhöhe über der Bebenregion",
             "value": "moon-altitude",
             "selected": false
           },
           {
-            "text": "Moon distance",
+            "text": "Mondentfernung",
             "value": "moon-distance",
             "selected": false
           }
-        ]
+        ],
+        "hide": 0
       },
       {
         "type": "custom",
         "name": "step",
-        "label": "Step °",
-        "query": "15,30,45,60",
+        "label": "Schritt °",
         "multi": false,
         "includeAll": false,
+        "query": "15,30,45,60",
+        "allowCustomValue": false,
         "current": {
           "text": "30",
           "value": "30"
@@ -221,32 +226,33 @@
       {
         "type": "custom",
         "name": "aftershocks",
-        "label": "Aftershocks",
+        "label": "Nachbeben",
         "multi": false,
         "includeAll": false,
-        "hide": 0,
-        "query": "Main shocks only : main,All quakes : keep",
+        "query": "Nur Hauptbeben : main,Alle Beben : keep",
+        "allowCustomValue": false,
         "current": {
-          "text": "Main shocks only",
+          "text": "Nur Hauptbeben",
           "value": "main"
         },
         "options": [
           {
-            "text": "Main shocks only",
+            "text": "Nur Hauptbeben",
             "value": "main",
             "selected": true
           },
           {
-            "text": "All quakes",
+            "text": "Alle Beben",
             "value": "keep",
             "selected": false
           }
-        ]
+        ],
+        "hide": 0
       },
       {
         "type": "textbox",
         "name": "event",
-        "label": "Selected quake",
+        "label": "Gewähltes Beben",
         "query": "",
         "current": {
           "text": "",
@@ -257,36 +263,37 @@
       {
         "type": "custom",
         "name": "view",
-        "label": "View",
-        "query": "Earth map : earth,Solar system : solar",
+        "label": "Ansicht",
         "multi": false,
         "includeAll": false,
-        "hide": 2,
+        "query": "Erdkarte : earth,Sonnensystem : solar",
+        "allowCustomValue": false,
         "current": {
-          "text": "Earth map",
+          "text": "Erdkarte",
           "value": "earth"
         },
         "options": [
           {
-            "text": "Earth map",
+            "text": "Erdkarte",
             "value": "earth",
             "selected": true
           },
           {
-            "text": "Solar system",
+            "text": "Sonnensystem",
             "value": "solar",
             "selected": false
           }
-        ]
+        ],
+        "hide": 2
       }
     ]
   },
   "links": [
     {
       "type": "link",
-      "title": "Latest quake",
+      "title": "Neuestes Beben",
       "icon": "sync",
-      "tooltip": "Show the sky at the latest earthquake again",
+      "tooltip": "Wieder den Himmel beim neuesten Erdbeben zeigen",
       "url": "/d/planeten-erdbeben?var-event=&${ds:queryparam}&${minmag:queryparam}&${body:queryparam}&${orb:queryparam}&${view:queryparam}",
       "keepTime": true,
       "includeVars": false,
@@ -323,21 +330,50 @@
           "rawSql": "SELECT SUM(kind = 'earthquake') AS quakes, SUM(kind = 'control') AS controls,\n       SUM(sky_computed = 0) AS pending\nFROM events"
         }
       ],
-      "description": "Events stored in the database. \"pending\" = waiting for planetary positions from the API.",
+      "description": "Events in der Datenbank. „warten“ = Node-RED hat die Planetenpositionen noch nicht berechnet (astronomy-engine).",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "fixed",
             "fixedColor": "text"
-          }
+          },
+          "noValue": "0"
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "quakes"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Erdbeben"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "controls"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kontrollen"
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
               "options": "pending"
             },
             "properties": [
+              {
+                "id": "displayName",
+                "value": "warten"
+              },
               {
                 "id": "thresholds",
                 "value": {
@@ -382,7 +418,7 @@
     {
       "id": 2,
       "type": "canvas",
-      "title": "Sky at the selected earthquake (latest if none)",
+      "title": "Himmel beim gewählten Erdbeben (sonst beim neuesten)",
       "gridPos": {
         "x": 0,
         "y": 4,
@@ -403,12 +439,136 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT IF(${event:sqlstring} = '', 'Latest earthquake', 'Selected earthquake') AS selection,\n  e.time_utc, e.place, e.magnitude, e.depth_km, ROUND(e.moon_phase_deg, 1) AS moon_phase_deg,\n  MAX(CASE WHEN bp.body = 'Sun'     THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Sun,\n  MAX(CASE WHEN bp.body = 'Moon'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Moon,\n  MAX(CASE WHEN bp.body = 'Mercury' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Mercury,\n  MAX(CASE WHEN bp.body = 'Venus'   THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Venus,\n  MAX(CASE WHEN bp.body = 'Mars'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Mars,\n  MAX(CASE WHEN bp.body = 'Jupiter' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Jupiter,\n  MAX(CASE WHEN bp.body = 'Saturn'  THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Saturn,\n  MAX(CASE WHEN bp.body = 'Uranus'  THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Uranus,\n  MAX(CASE WHEN bp.body = 'Neptune' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Neptune,\n  MAX(CASE WHEN bp.body = 'Pluto'   THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Pluto\nFROM events e\nJOIN body_positions bp ON bp.event_id = e.id\nWHERE e.id = IF(${event:sqlstring} = '',\n              (SELECT id FROM events WHERE kind = 'earthquake' AND sky_computed = 1\n               ORDER BY time_utc DESC LIMIT 1),\n              CAST(${event:sqlstring} AS UNSIGNED))\nGROUP BY e.id"
+          "rawSql": "SELECT IF(${event:sqlstring} = '', 'Neuestes Erdbeben', 'Gewähltes Erdbeben') AS selection,\n  e.time_utc, e.place, e.magnitude, e.depth_km, ROUND(e.moon_phase_deg, 1) AS moon_phase_deg,\n  MAX(CASE WHEN bp.body = 'Sun'     THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Sun,\n  MAX(CASE WHEN bp.body = 'Moon'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Moon,\n  MAX(CASE WHEN bp.body = 'Mercury' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Mercury,\n  MAX(CASE WHEN bp.body = 'Venus'   THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Venus,\n  MAX(CASE WHEN bp.body = 'Mars'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Mars,\n  MAX(CASE WHEN bp.body = 'Jupiter' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Jupiter,\n  MAX(CASE WHEN bp.body = 'Saturn'  THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Saturn,\n  MAX(CASE WHEN bp.body = 'Uranus'  THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Uranus,\n  MAX(CASE WHEN bp.body = 'Neptune' THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Neptune,\n  MAX(CASE WHEN bp.body = 'Pluto'   THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°', IF(bp.retrograde, ' R', '')) END) AS Pluto\nFROM events e\nJOIN body_positions bp ON bp.event_id = e.id\nWHERE e.id = IF(${event:sqlstring} = '',\n              (SELECT id FROM events WHERE kind = 'earthquake' AND sky_computed = 1\n               ORDER BY time_utc DESC LIMIT 1),\n              CAST(${event:sqlstring} AS UNSIGNED))\nGROUP BY e.id"
         }
       ],
-      "description": "Zodiac position of every body when the selected quake happened. Click a quake on the map to select it; \"Latest quake\" (top right) goes back to the most recent one. R = retrograde.",
+      "description": "Tierkreis-Stellung jedes Himmelskörpers, als das gewählte Beben passierte. Ein Beben auf der Karte anklicken, um es zu wählen; „Neuestes Beben“ (oben rechts) springt zurück zum jüngsten. R = rückläufig.",
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Aries (.*)$",
+                "result": {
+                  "text": "Widder $1",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Taurus (.*)$",
+                "result": {
+                  "text": "Stier $1",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Gemini (.*)$",
+                "result": {
+                  "text": "Zwillinge $1",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Cancer (.*)$",
+                "result": {
+                  "text": "Krebs $1",
+                  "index": 3
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Leo (.*)$",
+                "result": {
+                  "text": "Löwe $1",
+                  "index": 4
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Virgo (.*)$",
+                "result": {
+                  "text": "Jungfrau $1",
+                  "index": 5
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Libra (.*)$",
+                "result": {
+                  "text": "Waage $1",
+                  "index": 6
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Scorpio (.*)$",
+                "result": {
+                  "text": "Skorpion $1",
+                  "index": 7
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Sagittarius (.*)$",
+                "result": {
+                  "text": "Schütze $1",
+                  "index": 8
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Capricorn (.*)$",
+                "result": {
+                  "text": "Steinbock $1",
+                  "index": 9
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Aquarius (.*)$",
+                "result": {
+                  "text": "Wassermann $1",
+                  "index": 10
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^Pisces (.*)$",
+                "result": {
+                  "text": "Fische $1",
+                  "index": 11
+                }
+              }
+            }
+          ],
+          "noValue": "Noch keine Beben – im Setup „Erdbeben laden“ klicken oder 5 Minuten warten"
+        },
         "overrides": []
       },
       "options": {
@@ -430,7 +590,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -469,7 +629,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 20,
                 "align": "center",
@@ -507,7 +667,7 @@
                   "fixed": "Magnitude"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -546,7 +706,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#ff7383"
+                  "fixed": "#c2405a"
                 },
                 "size": 26,
                 "align": "center",
@@ -581,10 +741,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "Depth km"
+                  "fixed": "Tiefe km"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -623,7 +783,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 22,
                 "align": "center",
@@ -658,10 +818,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "Moon phase °"
+                  "fixed": "Mondphase °"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -700,7 +860,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 22,
                 "align": "center",
@@ -735,10 +895,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "Time (UTC)"
+                  "fixed": "Zeit (UTC)"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -777,7 +937,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -815,7 +975,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -850,10 +1010,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "☉ Sun"
+                  "fixed": "☉ Sonne"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -892,7 +1052,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -930,7 +1090,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -965,10 +1125,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "☽ Moon"
+                  "fixed": "☽ Mond"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1007,7 +1167,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1045,7 +1205,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1080,10 +1240,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "☿ Mercury"
+                  "fixed": "☿ Merkur"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1122,7 +1282,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1160,7 +1320,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1198,7 +1358,7 @@
                   "fixed": "♀ Venus"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1237,7 +1397,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1275,7 +1435,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1313,7 +1473,7 @@
                   "fixed": "♂ Mars"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1352,7 +1512,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1390,7 +1550,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1428,7 +1588,7 @@
                   "fixed": "♃ Jupiter"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1467,7 +1627,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1505,7 +1665,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1543,7 +1703,7 @@
                   "fixed": "♄ Saturn"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1582,7 +1742,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1620,7 +1780,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1658,7 +1818,7 @@
                   "fixed": "♅ Uranus"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1697,7 +1857,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1735,7 +1895,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1770,10 +1930,10 @@
               "config": {
                 "text": {
                   "mode": "fixed",
-                  "fixed": "♆ Neptune"
+                  "fixed": "♆ Neptun"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1812,7 +1972,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1850,7 +2010,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1888,7 +2048,7 @@
                   "fixed": "♇ Pluto"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1927,7 +2087,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1978,7 +2138,7 @@
     {
       "id": 3,
       "type": "geomap",
-      "title": "Earthquakes (time range, M ≥ $minmag): click a quake to see its sky",
+      "title": "Erdbeben (M ≥ $minmag)",
       "gridPos": {
         "x": 0,
         "y": 14,
@@ -1999,7 +2159,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT id AS event_id, time_utc AS time, latitude, longitude, magnitude, depth_km, place, moon_phase_deg\nFROM events\nWHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= $minmag"
+          "rawSql": "SELECT id AS event_id, time_utc AS time, latitude, longitude, magnitude, depth_km, place, moon_phase_deg\nFROM events\nWHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))"
         },
         {
           "refId": "B",
@@ -2024,7 +2184,7 @@
           "rawSql": "SELECT latitude, longitude, place\nFROM events\nWHERE id = IF(${event:sqlstring} = '',\n              (SELECT id FROM events WHERE kind = 'earthquake' AND sky_computed = 1\n               ORDER BY time_utc DESC LIMIT 1),\n              CAST(${event:sqlstring} AS UNSIGNED))"
         }
       ],
-      "description": "Red dots: earthquakes. Blue lines: boundaries of the tectonic plates (PB2002, loaded by Node-RED). White ring: the quake shown in the sky panel above. Click a quake, then \"Show the sky at this quake\".",
+      "description": "Punkte: Erdbeben (je stärker, desto röter). Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). Weißer Ring: das Beben, das oben im Himmel-Panel gezeigt wird. Ein Beben anklicken, dann „Himmel bei diesem Beben zeigen“.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2033,7 +2193,7 @@
           "decimals": 1,
           "links": [
             {
-              "title": "Show the sky at this quake",
+              "title": "Himmel bei diesem Beben zeigen",
               "url": "/d/${__dashboard.uid}?var-event=${__data.fields.event_id}&var-view=solar&${ds:queryparam}&${minmag:queryparam}&${body:queryparam}&${orb:queryparam}&${__url_time_range}",
               "oneClick": true
             }
@@ -2048,11 +2208,71 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Event ID"
+                "value": "Event-ID"
               },
               {
                 "id": "decimals",
                 "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Zeit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "place"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ort"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "magnitude"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Magnitude"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "depth_km"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tiefe km"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moon_phase_deg"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mondphase °"
               }
             ]
           }
@@ -2082,7 +2302,7 @@
         "layers": [
           {
             "type": "markers",
-            "name": "Plate boundaries",
+            "name": "Plattengrenzen",
             "tooltip": false,
             "filterData": {
               "id": "byRefId",
@@ -2102,7 +2322,7 @@
                   "max": 1
                 },
                 "color": {
-                  "fixed": "#5794f2"
+                  "fixed": "#3a8aa1"
                 },
                 "opacity": 0.8,
                 "symbol": {
@@ -2114,7 +2334,7 @@
           },
           {
             "type": "markers",
-            "name": "Earthquakes",
+            "name": "Erdbeben",
             "tooltip": true,
             "filterData": {
               "id": "byRefId",
@@ -2148,7 +2368,7 @@
           },
           {
             "type": "markers",
-            "name": "Selected quake",
+            "name": "Gewähltes Beben",
             "tooltip": false,
             "filterData": {
               "id": "byRefId",
@@ -2183,7 +2403,7 @@
     {
       "id": 9,
       "type": "volkovlabs-echarts-panel",
-      "title": "Solar system at the selected earthquake (click a planet)",
+      "title": "Sonnensystem beim gewählten Beben",
       "gridPos": {
         "x": 14,
         "y": 14,
@@ -2218,10 +2438,10 @@
           "rawSql": "SELECT time_utc AS time, place, magnitude\nFROM events\nWHERE id = IF(${event:sqlstring} = '',\n              (SELECT id FROM events WHERE kind = 'earthquake' AND sky_computed = 1\n               ORDER BY time_utc DESC LIMIT 1),\n              CAST(${event:sqlstring} AS UNSIGNED))"
         }
       ],
-      "description": "The planets around the Sun when the selected quake happened, seen from above (north up). Angle = longitude seen from the Sun. Not to scale: every orbit has its own ring; real distances in the tooltip. Dashed line: from the Earth to the selected body ($body), the direction we see it in. Click a planet to select it. Needs the Business Charts plugin; code in grafana/solar-system.echarts.js.",
+      "description": "Die Planeten um die Sonne, als das gewählte Beben passierte, von oben gesehen (Norden oben). Winkel = Länge von der Sonne aus gesehen. Nicht maßstäblich: Jede Bahn hat ihren eigenen Ring; echte Abstände im Tooltip. Gestrichelte Linie: von der Erde zum gewählten Himmelskörper (${body:text}), die Richtung, in der wir ihn sehen. Planet anklicken, um ihn zu wählen. Braucht das Plugin Business Charts; Code in grafana/solar-system.echarts.js.",
       "options": {
         "editorMode": "code",
-        "getOption": "// Business Charts panel (Apache ECharts): the solar system at the selected earthquake, seen from above.\n// This is the BODY of a function: Business Charts runs it as new Function('context', <this code>)\n// and draws the object it returns (an ECharts \"option\"). dashboard-builder.js puts it into the panel.\n//\n// context.panel.data.series = the query results (refId A = planets, B = the quake for the title)\n// context.grafana           = theme, replaceVariables('$body'), locationService (change variables)\n// context.panel.chart       = the ECharts instance (for click events)\n//\n// Angle  = heliocentric ecliptic longitude (0° = direction of the vernal equinox, counterclockwise).\n// Radius = NOT to scale: every orbit gets its own evenly spaced ring (Mercury = 1 ... Pluto = 9),\n//          otherwise Mercury to Mars would vanish in the middle next to Neptune. A planet between two\n//          mean orbits (e.g. Pluto on its oval orbit) is placed between the rings. Real distances: tooltip.\n\nconst byRef = (id) => context.panel.data.series.find((s) => s.refId === id);\nconst col = (s, name) => {\n  const f = s && s.fields.find((x) => x.name === name);\n  return f ? Array.from(f.values) : [];\n};\nconst A = byRef('A');\nconst B = byRef('B');\nconst bodies = col(A, 'body');\nconst lon = col(A, 'lon');\nconst dist = col(A, 'dist');\nconst selected = context.grafana.replaceVariables('$body');\nconst theme = context.grafana.theme;\nconst text = theme.colors.text.primary;\nconst muted = theme.colors.text.secondary;\nconst faint = theme.isDark ? 'rgba(204,204,220,0.15)' : 'rgba(36,41,46,0.15)';\n\nconst ORBIT = { Mercury: 0.387, Venus: 0.723, Earth: 1, Mars: 1.524, Jupiter: 5.203, Saturn: 9.537, Uranus: 19.19, Neptune: 30.07, Pluto: 39.48 };\nconst STEPS = [0, ...Object.values(ORBIT)];\nconst r = (au) => {\n  for (let k = 1; k < STEPS.length; k++) if (au <= STEPS[k]) return k - 1 + (au - STEPS[k - 1]) / (STEPS[k] - STEPS[k - 1]);\n  return 9 + (au - STEPS[9]) / 9.41;\n};\nconst COLOR = { Earth: '#5794f2', Mars: '#ff7383', Jupiter: '#e0b27a', Saturn: '#e8d18b' };\nconst SIZE = { Earth: 13, Jupiter: 16, Saturn: 14 };\n\nconst orbits = Object.values(ORBIT).map((a) => ({\n  type: 'line', coordinateSystem: 'polar', silent: true, showSymbol: false, z: 1,\n  data: Array.from({ length: 121 }, (_, i) => [r(a), i * 3]),\n  lineStyle: { color: faint, width: 1 },\n}));\n\nconst planets = bodies.map((b, i) => ({\n  name: b, value: [r(dist[i]), lon[i]], dist: dist[i], lon: lon[i],\n  symbolSize: SIZE[b] || 9,\n  itemStyle: { color: COLOR[b] || '#c7d0d9', borderColor: b === selected ? '#fade2a' : 'transparent', borderWidth: 3 },\n  label: { show: true, position: 'right', formatter: b, color: b === 'Earth' || b === selected ? text : muted, fontSize: 11 },\n}));\n\n// Line of sight: from the Earth to the selected body = the direction in which we see it.\n// The Moon is right next to the Earth, so it gets no line.\nconst ei = bodies.indexOf('Earth');\nconst si = bodies.indexOf(selected);\nconst sight = [];\nif (ei >= 0 && selected === 'Sun') sight.push([r(dist[ei]), lon[ei]], [0, 0]);\nelse if (ei >= 0 && si >= 0 && si !== ei) sight.push([r(dist[ei]), lon[ei]], [r(dist[si]), lon[si]]);\n\nconst t = col(B, 'time')[0];\nconst place = col(B, 'place')[0];\nconst mag = col(B, 'magnitude')[0];\nconst when = t ? new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';\nconst stillComputing = bodies.length > 0 && bodies.length < 9; // only the Earth: Node-RED has not reached this quake yet\n\n// Click a planet: it becomes $body for the whole dashboard (no page reload).\nconst chart = context.panel.chart;\nchart.off('click');\nchart.on('click', (p) => {\n  if (p.data && p.data.name && p.data.name !== 'Earth') context.grafana.locationService.partial({ 'var-body': p.data.name }, true);\n});\n\nreturn {\n  backgroundColor: 'transparent',\n  title: {\n    text: place || 'No earthquake',\n    subtext: stillComputing ? 'Positions seen from the Sun are still being computed (Node-RED) ...' : when + (mag ? '   ·   M ' + mag : ''),\n    left: 'center', top: 4,\n    textStyle: { color: text, fontSize: 14, fontWeight: 500 }, subtextStyle: { color: muted },\n  },\n  tooltip: {\n    trigger: 'item',\n    formatter: (p) => (p.data && p.data.dist !== undefined\n      ? '<b>' + p.data.name + '</b><br>' + p.data.dist.toFixed(3) + ' AU from the Sun<br>longitude ' + p.data.lon.toFixed(1) + '°'\n      : p.seriesName === 'Sun' ? '<b>Sun</b>' : ''),\n  },\n  polar: { radius: '78%', center: ['50%', '56%'] },\n  angleAxis: {\n    type: 'value', min: 0, max: 360, interval: 30, startAngle: 0, clockwise: false,\n    axisLabel: { formatter: '{value}°', color: muted, fontSize: 10 }, splitLine: { show: false },\n    axisLine: { lineStyle: { color: faint } },\n  },\n  radiusAxis: { type: 'value', min: 0, max: 9.6, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false } },\n  series: [\n    ...orbits,\n    { name: 'Sun', type: 'scatter', coordinateSystem: 'polar', z: 3, data: [[0, 0]], symbolSize: 16,\n      itemStyle: { color: '#fade2a', shadowBlur: 20, shadowColor: '#fade2a' } },\n    { name: 'Line of sight', type: 'line', coordinateSystem: 'polar', silent: true, showSymbol: false, z: 2,\n      data: sight, lineStyle: { color: '#fade2a', width: 1.5, type: 'dashed' } },\n    { name: 'Planets', type: 'scatter', coordinateSystem: 'polar', z: 4, data: planets, cursor: 'pointer' },\n  ],\n};\n",
+        "getOption": "// Business Charts panel (Apache ECharts): the solar system at the selected earthquake, seen from above.\n// This is the BODY of a function: Business Charts runs it as new Function('context', <this code>)\n// and draws the object it returns (an ECharts \"option\"). dashboard-builder.js puts it into the panel.\n//\n// context.panel.data.series = the query results (refId A = planets, B = the quake for the title)\n// context.grafana           = theme, replaceVariables('$body'), locationService (change variables)\n// context.panel.chart       = the ECharts instance (for click events)\n//\n// Angle  = heliocentric ecliptic longitude (0° = direction of the vernal equinox, counterclockwise).\n// Radius = NOT to scale: every orbit gets its own evenly spaced ring (Mercury = 1 ... Pluto = 9),\n//          otherwise Mercury to Mars would vanish in the middle next to Neptune. A planet between two\n//          mean orbits (e.g. Pluto on its oval orbit) is placed between the rings. Real distances: tooltip.\n\nconst byRef = (id) => context.panel.data.series.find((s) => s.refId === id);\nconst col = (s, name) => {\n  const f = s && s.fields.find((x) => x.name === name);\n  return f ? Array.from(f.values) : [];\n};\nconst A = byRef('A');\nconst B = byRef('B');\nconst bodies = col(A, 'body');\nconst lon = col(A, 'lon');\nconst dist = col(A, 'dist');\nconst selected = context.grafana.replaceVariables('$body');\nconst theme = context.grafana.theme;\nconst text = theme.colors.text.primary;\nconst muted = theme.colors.text.secondary;\nconst faint = theme.isDark ? 'rgba(204,204,220,0.15)' : 'rgba(36,41,46,0.15)';\n\nconst ORBIT = { Mercury: 0.387, Venus: 0.723, Earth: 1, Mars: 1.524, Jupiter: 5.203, Saturn: 9.537, Uranus: 19.19, Neptune: 30.07, Pluto: 39.48 };\nconst STEPS = [0, ...Object.values(ORBIT)];\nconst r = (au) => {\n  for (let k = 1; k < STEPS.length; k++) if (au <= STEPS[k]) return k - 1 + (au - STEPS[k - 1]) / (STEPS[k] - STEPS[k - 1]);\n  return 9 + (au - STEPS[9]) / 9.41;\n};\n// Sunny Side Up colours: sea Earth, rose Mars, amber Sun; the database names stay English, labels are German.\nconst SUN = '#e2a123';\nconst COLOR = { Earth: '#3a8aa1', Mars: '#c2405a', Jupiter: '#d9a066', Saturn: '#e0c27a' };\nconst DE = { Sun: 'Sonne', Moon: 'Mond', Mercury: 'Merkur', Venus: 'Venus', Earth: 'Erde', Mars: 'Mars', Jupiter: 'Jupiter',\n  Saturn: 'Saturn', Uranus: 'Uranus', Neptune: 'Neptun', Pluto: 'Pluto' };\nconst de = (b) => DE[b] || b;\nconst SIZE = { Earth: 13, Jupiter: 16, Saturn: 14 };\n\nconst orbits = Object.values(ORBIT).map((a) => ({\n  type: 'line', coordinateSystem: 'polar', silent: true, showSymbol: false, z: 1,\n  data: Array.from({ length: 121 }, (_, i) => [r(a), i * 3]),\n  lineStyle: { color: faint, width: 1 },\n}));\n\nconst planets = bodies.map((b, i) => ({\n  name: b, value: [r(dist[i]), lon[i]], dist: dist[i], lon: lon[i],\n  symbolSize: SIZE[b] || 9,\n  itemStyle: { color: COLOR[b] || '#c7d0d9', borderColor: b === selected ? SUN : 'transparent', borderWidth: 3 },\n  label: { show: true, position: 'right', formatter: de(b), color: b === 'Earth' || b === selected ? text : muted, fontSize: 11 },\n}));\n\n// Line of sight: from the Earth to the selected body = the direction in which we see it.\n// The Moon is right next to the Earth, so it gets no line.\nconst ei = bodies.indexOf('Earth');\nconst si = bodies.indexOf(selected);\nconst sight = [];\nif (ei >= 0 && selected === 'Sun') sight.push([r(dist[ei]), lon[ei]], [0, 0]);\nelse if (ei >= 0 && si >= 0 && si !== ei) sight.push([r(dist[ei]), lon[ei]], [r(dist[si]), lon[si]]);\n\nconst t = col(B, 'time')[0];\nconst place = col(B, 'place')[0];\nconst mag = col(B, 'magnitude')[0];\nconst when = t ? new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';\nconst stillComputing = bodies.length > 0 && bodies.length < 9; // only the Earth: Node-RED has not reached this quake yet\n\n// Click a planet: it becomes $body for the whole dashboard (no page reload).\nconst chart = context.panel.chart;\nchart.off('click');\nchart.on('click', (p) => {\n  if (p.data && p.data.name && p.data.name !== 'Earth') context.grafana.locationService.partial({ 'var-body': p.data.name }, true);\n});\n\nreturn {\n  backgroundColor: 'transparent',\n  title: {\n    text: place || 'Kein Erdbeben',\n    subtext: stillComputing ? 'Die Positionen von der Sonne aus werden noch berechnet (Node-RED) …' : when + (mag ? '   ·   M ' + mag : ''),\n    left: 'center', top: 4,\n    textStyle: { color: text, fontSize: 14, fontWeight: 500 }, subtextStyle: { color: muted },\n  },\n  tooltip: {\n    trigger: 'item',\n    formatter: (p) => (p.data && p.data.dist !== undefined\n      ? '<b>' + de(p.data.name) + '</b><br>' + p.data.dist.toFixed(3) + ' AE von der Sonne<br>Länge ' + p.data.lon.toFixed(1) + '°'\n      : p.seriesName === 'Sun' ? '<b>Sonne</b>' : ''),\n  },\n  polar: { radius: '78%', center: ['50%', '56%'] },\n  angleAxis: {\n    type: 'value', min: 0, max: 360, interval: 30, startAngle: 0, clockwise: false,\n    axisLabel: { formatter: '{value}°', color: muted, fontSize: 10 }, splitLine: { show: false },\n    axisLine: { lineStyle: { color: faint } },\n  },\n  radiusAxis: { type: 'value', min: 0, max: 9.6, axisLabel: { show: false }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false } },\n  series: [\n    ...orbits,\n    { name: 'Sun', type: 'scatter', coordinateSystem: 'polar', z: 3, data: [[0, 0]], symbolSize: 16,\n      itemStyle: { color: SUN, shadowBlur: 20, shadowColor: SUN } },\n    { name: 'Line of sight', type: 'line', coordinateSystem: 'polar', silent: true, showSymbol: false, z: 2,\n      data: sight, lineStyle: { color: SUN, width: 1.5, type: 'dashed' } },\n    { name: 'Planets', type: 'scatter', coordinateSystem: 'polar', z: 4, data: planets, cursor: 'pointer' },\n  ],\n};\n",
         "renderer": "canvas",
         "map": "none"
       }
@@ -2229,7 +2449,7 @@
     {
       "id": 8,
       "type": "barchart",
-      "title": "Earthquakes per tectonic plate (M ≥ $minmag)",
+      "title": "Erdbeben pro tektonischer Platte (M ≥ $minmag)",
       "gridPos": {
         "x": 16,
         "y": 28,
@@ -2250,17 +2470,17 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT p.name AS plate, COUNT(*) AS quakes\nFROM events e\nJOIN plates p IGNORE INDEX (sp_geom) ON ST_Contains(p.geom, POINT(e.longitude, e.latitude))\nWHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= $minmag\nGROUP BY p.code, p.name\nORDER BY quakes DESC\nLIMIT 15"
+          "rawSql": "SELECT p.name AS plate, COUNT(*) AS quakes\nFROM events e\nJOIN plates p IGNORE INDEX (sp_geom) ON ST_Contains(p.geom, POINT(e.longitude, e.latitude))\nWHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY p.code, p.name\nORDER BY quakes DESC\nLIMIT 15"
         }
       ],
-      "description": "Number of quakes in the time range on each plate (the 15 plates with the most). Most quakes happen where plates meet, so plates with long, active boundaries lead.",
+      "description": "Zahl der Beben im Zeitraum auf jeder Platte (die 15 mit den meisten). Die meisten Beben passieren, wo Platten aneinanderstoßen; Platten mit langen, aktiven Grenzen liegen vorn.",
       "fieldConfig": {
         "defaults": {
           "decimals": 0,
           "min": 0,
           "color": {
             "mode": "fixed",
-            "fixedColor": "red"
+            "fixedColor": "#c2405a"
           },
           "custom": {
             "fillOpacity": 80,
@@ -2276,7 +2496,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               }
             ]
           }
@@ -2304,8 +2524,8 @@
     {
       "id": 4,
       "type": "barchart",
-      "title": "Moon phase: earthquakes vs. control",
-      "description": "Red = earthquakes, grey = control events (same places, random times). Only the difference between them matters.",
+      "title": "Mondphase: Erdbeben vs. Kontrolle",
+      "description": "Rosa = Erdbeben, blau = Kontroll-Events (gleiche Orte, zufällige Zeiten). Nur der Unterschied zwischen beiden zählt.",
       "gridPos": {
         "x": 0,
         "y": 28,
@@ -2326,7 +2546,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT ELT(bin + 1, 'New', 'Waxing crescent', 'First quarter', 'Waxing gibbous',\n                    'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent') AS phase,\n       quakes_pct, control_pct\nFROM (\n  SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,\n         100 * SUM(kind = 'earthquake') / SUM(SUM(kind = 'earthquake')) OVER () AS quakes_pct,\n         100 * SUM(kind = 'control')    / SUM(SUM(kind = 'control'))    OVER () AS control_pct\n  FROM events\n  WHERE sky_computed = 1 AND magnitude >= $minmag\n  GROUP BY bin\n) t\nORDER BY bin"
+          "rawSql": "SELECT ELT(bin + 1, 'Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond',\n                    'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel') AS phase,\n       quakes_pct, control_pct\nFROM (\n  SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,\n         100 * SUM(kind = 'earthquake') / SUM(SUM(kind = 'earthquake')) OVER () AS quakes_pct,\n         100 * SUM(kind = 'control')    / SUM(SUM(kind = 'control'))    OVER () AS control_pct\n  FROM events\n  WHERE sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\n  GROUP BY bin\n) t\nORDER BY bin"
         }
       ],
       "fieldConfig": {
@@ -2348,13 +2568,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2367,13 +2587,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
               }
             ]
@@ -2387,7 +2607,7 @@
         "barWidth": 0.9,
         "showValue": "never",
         "stacking": "none",
-        "xTickLabelRotation": 0,
+        "xTickLabelRotation": -45,
         "legend": {
           "showLegend": true,
           "displayMode": "list",
@@ -2402,8 +2622,8 @@
     {
       "id": 5,
       "type": "barchart",
-      "title": "Zodiac sign of $body: earthquakes vs. control",
-      "description": "Red = earthquakes, grey = control events (same places, random times). Only the difference between them matters.",
+      "title": "Tierkreiszeichen von ${body:text}: Erdbeben vs. Kontrolle",
+      "description": "Rosa = Erdbeben, blau = Kontroll-Events (gleiche Orte, zufällige Zeiten). Nur der Unterschied zwischen beiden zählt.",
       "gridPos": {
         "x": 8,
         "y": 28,
@@ -2424,7 +2644,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT bp.zodiac_sign AS sign,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = '$body' AND e.magnitude >= $minmag\nGROUP BY bp.zodiac_sign\nORDER BY FIELD(sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',\n                     'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces')"
+          "rawSql": "SELECT ELT(FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',\n                 'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'),\n           'Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau',\n           'Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische') AS sign,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = ${body:sqlstring} AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY bp.zodiac_sign\nORDER BY FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',\n                              'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces')"
         }
       ],
       "fieldConfig": {
@@ -2446,13 +2666,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2465,13 +2685,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
               }
             ]
@@ -2485,7 +2705,7 @@
         "barWidth": 0.9,
         "showValue": "never",
         "stacking": "none",
-        "xTickLabelRotation": 0,
+        "xTickLabelRotation": -45,
         "legend": {
           "showLegend": true,
           "displayMode": "list",
@@ -2500,8 +2720,8 @@
     {
       "id": 6,
       "type": "barchart",
-      "title": "Moon above / below the horizon at the quake location",
-      "description": "Red = earthquakes, grey = control events (same places, random times). Only the difference between them matters.",
+      "title": "Mond über / unter dem Horizont am Bebenort",
+      "description": "Rosa = Erdbeben, blau = Kontroll-Events (gleiche Orte, zufällige Zeiten). Nur der Unterschied zwischen beiden zählt.",
       "gridPos": {
         "x": 0,
         "y": 38,
@@ -2522,7 +2742,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT IF(bp.above_horizon, 'Moon above horizon', 'Moon below horizon') AS moon,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = 'Moon' AND e.magnitude >= $minmag\nGROUP BY bp.above_horizon"
+          "rawSql": "SELECT IF(bp.above_horizon, 'Mond über dem Horizont', 'Mond unter dem Horizont') AS moon,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = 'Moon' AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY bp.above_horizon"
         }
       ],
       "fieldConfig": {
@@ -2544,13 +2764,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2563,13 +2783,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
               }
             ]
@@ -2598,7 +2818,7 @@
     {
       "id": 7,
       "type": "table",
-      "title": "Aspects that differ most (orb ≤ $orb°)",
+      "title": "Aspekte mit dem größten Unterschied (Orbis ≤ $orb°)",
       "gridPos": {
         "x": 8,
         "y": 38,
@@ -2619,15 +2839,182 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT aspect, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n\nFROM (\n  SELECT CONCAT(a.body_a, ' ', a.aspect, ' ', a.body_b) AS aspect,\n         100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= $minmag) AS quakes_pct,\n         100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= $minmag) AS control_pct,\n         COUNT(*) AS n\n  FROM aspects a\n  JOIN events e ON e.id = a.event_id\n  WHERE e.magnitude >= $minmag AND a.orb_deg <= $orb\n  GROUP BY a.body_a, a.aspect, a.body_b\n  HAVING COUNT(*) >= 30\n) t\nORDER BY ABS(diff_pct) DESC\nLIMIT 20"
+          "rawSql": "SELECT body_a, aspect, body_b, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n\nFROM (\n  SELECT a.body_a, a.aspect, a.body_b,\n         100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS quakes_pct,\n         100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS control_pct,\n         COUNT(*) AS n\n  FROM aspects a\n  JOIN events e ON e.id = a.event_id\n  WHERE e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND a.orb_deg <= CAST(${orb:sqlstring} AS DECIMAL(4,2))\n  GROUP BY a.body_a, a.aspect, a.body_b\n  HAVING COUNT(*) >= 30\n) t\nORDER BY ABS(diff_pct) DESC\nLIMIT 20"
         }
       ],
-      "description": "Share of events that had each aspect. Only aspects seen at least 30 times are listed. With many aspects, some differences are expected by chance.",
+      "description": "Anteil der Events mit diesem Aspekt. Nur Aspekte, die mindestens 30-mal vorkommen. Bei so vielen Aspekten sind einige Unterschiede schon per Zufall zu erwarten.",
       "fieldConfig": {
         "defaults": {
-          "decimals": 1
+          "decimals": 1,
+          "noValue": "Noch keine Beben – im Setup „Erdbeben laden“ klicken oder 5 Minuten warten"
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "body_a"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Körper 1"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Sun": {
+                        "text": "Sonne",
+                        "index": 0
+                      },
+                      "Moon": {
+                        "text": "Mond",
+                        "index": 1
+                      },
+                      "Mercury": {
+                        "text": "Merkur",
+                        "index": 2
+                      },
+                      "Venus": {
+                        "text": "Venus",
+                        "index": 3
+                      },
+                      "Mars": {
+                        "text": "Mars",
+                        "index": 4
+                      },
+                      "Jupiter": {
+                        "text": "Jupiter",
+                        "index": 5
+                      },
+                      "Saturn": {
+                        "text": "Saturn",
+                        "index": 6
+                      },
+                      "Uranus": {
+                        "text": "Uranus",
+                        "index": 7
+                      },
+                      "Neptune": {
+                        "text": "Neptun",
+                        "index": 8
+                      },
+                      "Pluto": {
+                        "text": "Pluto",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "aspect"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Aspekt"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "conjunction": {
+                        "text": "Konjunktion",
+                        "index": 0
+                      },
+                      "sextile": {
+                        "text": "Sextil",
+                        "index": 1
+                      },
+                      "square": {
+                        "text": "Quadrat",
+                        "index": 2
+                      },
+                      "trine": {
+                        "text": "Trigon",
+                        "index": 3
+                      },
+                      "opposition": {
+                        "text": "Opposition",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "body_b"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Körper 2"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Sun": {
+                        "text": "Sonne",
+                        "index": 0
+                      },
+                      "Moon": {
+                        "text": "Mond",
+                        "index": 1
+                      },
+                      "Mercury": {
+                        "text": "Merkur",
+                        "index": 2
+                      },
+                      "Venus": {
+                        "text": "Venus",
+                        "index": 3
+                      },
+                      "Mars": {
+                        "text": "Mars",
+                        "index": 4
+                      },
+                      "Jupiter": {
+                        "text": "Jupiter",
+                        "index": 5
+                      },
+                      "Saturn": {
+                        "text": "Saturn",
+                        "index": 6
+                      },
+                      "Uranus": {
+                        "text": "Uranus",
+                        "index": 7
+                      },
+                      "Neptune": {
+                        "text": "Neptun",
+                        "index": 8
+                      },
+                      "Pluto": {
+                        "text": "Pluto",
+                        "index": 9
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -2636,13 +3023,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2655,14 +3042,26 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "control_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kontrolle"
               }
             ]
           },
@@ -2686,18 +3085,39 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Difference"
+                "value": "Unterschied"
               },
               {
-                "id": "custom.cellOptions",
+                "id": "thresholds",
                 "value": {
-                  "type": "color-text"
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#a9d2de",
+                      "value": null
+                    },
+                    {
+                      "color": "transparent",
+                      "value": -0.5
+                    },
+                    {
+                      "color": "#f3d38a",
+                      "value": 0.5
+                    }
+                  ]
                 }
               },
               {
                 "id": "color",
                 "value": {
-                  "mode": "continuous-RdYlGr"
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
                 }
               }
             ]
@@ -2710,7 +3130,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Count"
+                "value": "Anzahl"
               },
               {
                 "id": "decimals",
@@ -2728,8 +3148,8 @@
     {
       "id": 10,
       "type": "barchart",
-      "title": "Correlation finder: ${metric:text} (M ≥ $minmag, ${aftershocks:text})",
-      "description": "Is a Moon position more common at earthquakes than at control events (same place, random time)? \"Difference\" = how many % more or fewer quakes than chance. z = distance from chance: |z| ≥ 2 happens by chance in 1 of 20 bins, |z| ≥ 3 in 1 of 370, so with many bins a single |z| of 2 means little. Choose a time range to find an effect, then check it in another. Aftershocks: \"Main shocks only\" drops a quake if a stronger one was within 3 days and 300 km. Only the Moon: the controls lie in the 2 years before each quake, a fair baseline only for things that repeat often in that time. Full analysis with p-values and a search over everything: npm run korrelation.",
+      "title": "Zusammenhang-Finder: ${metric:text} (M ≥ $minmag, ${aftershocks:text})",
+      "description": "Kommt eine Mondstellung bei Erdbeben häufiger vor als bei Kontroll-Events (gleicher Ort, zufällige Zeit)? „Unterschied“ = wie viel % mehr oder weniger Beben als per Zufall. z = Abstand vom Zufall: |z| ≥ 2 kommt per Zufall in 1 von 20 Bereichen vor, |z| ≥ 3 in 1 von 370. Bei vielen Bereichen bedeutet ein einzelnes |z| von 2 also wenig. Effekt in einem Zeitraum suchen, dann in einem anderen prüfen. Nachbeben: „Nur Hauptbeben“ lässt ein Beben weg, wenn ein stärkeres innerhalb von 3 Tagen und 300 km war. Nur der Mond: Die Kontroll-Events liegen in den 2 Jahren vor jedem Beben; das ist nur für Dinge fair, die sich in der Zeit oft wiederholen. Ganze Auswertung mit p-Werten und Suche über alles: npm run korrelation.",
       "gridPos": {
         "x": 0,
         "y": 48,
@@ -2750,7 +3170,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= $minmag AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND s.time_utc < e.time_utc))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
+          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND (s.time_utc < e.time_utc\n             OR (s.time_utc = e.time_utc AND s.source_id < e.source_id))))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
         }
       ],
       "fieldConfig": {
@@ -2772,13 +3192,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2791,13 +3211,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
               }
             ]
@@ -2859,7 +3279,7 @@
         "barWidth": 0.9,
         "showValue": "never",
         "stacking": "none",
-        "xTickLabelRotation": 0,
+        "xTickLabelRotation": -45,
         "legend": {
           "showLegend": true,
           "displayMode": "list",
@@ -2874,7 +3294,7 @@
     {
       "id": 11,
       "type": "table",
-      "title": "Correlation finder: numbers (${metric:text}, ${step}° steps)",
+      "title": "Zusammenhang-Finder: Zahlen (${metric:text}, Schritte von ${step}°)",
       "gridPos": {
         "x": 12,
         "y": 48,
@@ -2895,10 +3315,10 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= $minmag AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND s.time_utc < e.time_utc))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
+          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND (s.time_utc < e.time_utc\n             OR (s.time_utc = e.time_utc AND s.source_id < e.source_id))))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
         }
       ],
-      "description": "Is a Moon position more common at earthquakes than at control events (same place, random time)? \"Difference\" = how many % more or fewer quakes than chance. z = distance from chance: |z| ≥ 2 happens by chance in 1 of 20 bins, |z| ≥ 3 in 1 of 370, so with many bins a single |z| of 2 means little. Choose a time range to find an effect, then check it in another. Aftershocks: \"Main shocks only\" drops a quake if a stronger one was within 3 days and 300 km. Only the Moon: the controls lie in the 2 years before each quake, a fair baseline only for things that repeat often in that time. Full analysis with p-values and a search over everything: npm run korrelation.",
+      "description": "Kommt eine Mondstellung bei Erdbeben häufiger vor als bei Kontroll-Events (gleicher Ort, zufällige Zeit)? „Unterschied“ = wie viel % mehr oder weniger Beben als per Zufall. z = Abstand vom Zufall: |z| ≥ 2 kommt per Zufall in 1 von 20 Bereichen vor, |z| ≥ 3 in 1 von 370. Bei vielen Bereichen bedeutet ein einzelnes |z| von 2 also wenig. Effekt in einem Zeitraum suchen, dann in einem anderen prüfen. Nachbeben: „Nur Hauptbeben“ lässt ein Beben weg, wenn ein stärkeres innerhalb von 3 Tagen und 300 km war. Nur der Mond: Die Kontroll-Events liegen in den 2 Jahren vor jedem Beben; das ist nur für Dinge fair, die sich in der Zeit oft wiederholen. Ganze Auswertung mit p-Werten und Suche über alles: npm run korrelation.",
       "fieldConfig": {
         "defaults": {
           "decimals": 1
@@ -2912,13 +3332,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Earthquakes"
+                "value": "Erdbeben"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "red"
+                  "fixedColor": "#c2405a"
                 }
               }
             ]
@@ -2931,13 +3351,13 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Control (same place, random time)"
+                "value": "Kontrolle (gleicher Ort, zufällige Zeit)"
               },
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "text"
+                  "fixedColor": "#3a8aa1"
                 }
               }
             ]
@@ -2950,7 +3370,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Range"
+                "value": "Bereich"
               }
             ]
           },
@@ -2978,7 +3398,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Control"
+                "value": "Kontrolle"
               }
             ]
           },
@@ -2990,7 +3410,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Difference"
+                "value": "Unterschied"
               },
               {
                 "id": "unit",
@@ -2999,6 +3419,39 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#a9d2de",
+                      "value": null
+                    },
+                    {
+                      "color": "transparent",
+                      "value": -0.5
+                    },
+                    {
+                      "color": "#f3d38a",
+                      "value": 0.5
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
               }
             ]
           },
@@ -3010,7 +3463,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Quakes"
+                "value": "Beben"
               },
               {
                 "id": "decimals",
@@ -3033,7 +3486,7 @@
                       "from": 3,
                       "to": null,
                       "result": {
-                        "color": "red",
+                        "color": "#eba3b1",
                         "index": 0
                       }
                     }
@@ -3044,7 +3497,7 @@
                       "from": null,
                       "to": -3,
                       "result": {
-                        "color": "red",
+                        "color": "#eba3b1",
                         "index": 1
                       }
                     }
@@ -3055,7 +3508,7 @@
                       "from": 2,
                       "to": 3,
                       "result": {
-                        "color": "orange",
+                        "color": "#f3d38a",
                         "index": 2
                       }
                     }
@@ -3066,7 +3519,7 @@
                       "from": -3,
                       "to": -2,
                       "result": {
-                        "color": "orange",
+                        "color": "#f3d38a",
                         "index": 3
                       }
                     }

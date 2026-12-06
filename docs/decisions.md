@@ -40,6 +40,8 @@
 
 **Consequences:** Fewer "exciting" results, but honest ones. Tides (Sun + Moon) remain the physically plausible link.
 
+**Note (2026-12-06):** "Refuse" describes `--suche` and the dashboard, which leave unfair combinations out. A single `npm run korrelation` run has always warned ("⚠ Nicht aussagekräftig") and still printed the table. The decision itself is unchanged. Since the nightly review, a comparison with no data in one group is reported as "Kein Vergleich möglich", and such combinations no longer count as tests in the correction.
+
 ---
 
 ## 007 — Solar system view with Business Charts (ECharts)

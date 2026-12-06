@@ -58,8 +58,8 @@ function buildFlowTab({ dbHost, dbPort, dbName, owner, tablePrefix }) {
     base('peb_c1', 'comment', '1. Erdbeben holen (live alle 5 min, oder Backfill per Klick)', 260, 40, []),
     inject('peb_live', 'alle 5 min', 130, 100, [['peb_usgs_live']], { repeat: '300', once: true, onceDelay: 5 }),
     httpNode('peb_usgs_live', 'USGS M4.5+ letzter Tag', 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson', 340, 100, [['peb_split']]),
-    inject('peb_backfill', 'Backfill 2025 M5+', 140, 160, [['peb_backfill_url']],
-      { payload: '{"start":"2025-01-01","end":"2026-01-01","minmag":5}', payloadType: 'json' }),
+    inject('peb_backfill', 'Backfill 2025 M4.5+', 140, 160, [['peb_backfill_url']],
+      { payload: '{"start":"2025-01-01","end":"2026-01-01","minmag":4.5}', payloadType: 'json' }),
     fnNode('peb_backfill_url', 'USGS-Abfrage bauen', fnCode('backfill-url.js'), 350, 160, [['peb_usgs_query']]),
     httpNode('peb_usgs_query', 'USGS Katalog', '', 560, 160, [['peb_split']]),
     fnNode('peb_split', 'Beben + Kontrollen -> SQL', fnCode('split-usgs.js'), 780, 100, [['peb_db_insert']]),
@@ -129,4 +129,5 @@ if (require.main === module) {
   const flow = buildFlowImport({ dbHost: '127.0.0.1', dbPort: 3306, dbName: 'planeten_erdbeben' });
   fs.writeFileSync(out, JSON.stringify(flow, null, 2) + '\n');
   console.log(`Wrote ${out} (${flow.length} nodes). Enter the DB login in the MySQL config node after import.`);
+  console.log('Database host in the export is 127.0.0.1:3306. With the Docker setup (Node-RED in a container) change it to mariadb:3306.');
 }

@@ -71,3 +71,12 @@ test('saving fails: no error for the setup, just side by side', async () => {
   assert.match(logs.join('\n'), /ging nicht \(forbidden\)/);
   await g.close();
 });
+
+test('ids: ä/ö/ü/ß are written out, so Müller and Muller no longer collide', () => {
+  const { slug } = require('./grafana');
+  assert.equal(slug('Anna Müller'), 'anna-mueller');
+  assert.equal(slug('Muller'), 'muller');
+  assert.notEqual(slug('Müller'), slug('Muller'));
+  assert.equal(slug('Weiß'), 'weiss');
+  assert.equal(slug('José'), 'jose');
+});

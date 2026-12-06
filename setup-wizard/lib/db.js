@@ -115,8 +115,10 @@ async function addMissingColumns(conn, prefix, log) {
 async function requeueWithoutHelio(conn, prefix) {
   const t = tableNames(prefix);
   const [res] = await conn.query(
-    `UPDATE \`${t.events}\` SET sky_computed = 0 WHERE sky_computed = 1 AND id IN ` +
-    `(SELECT event_id FROM \`${t.body_positions}\` WHERE body <> 'Sun' AND helio_dist_au IS NULL)`);
+    `UPDATE \`${t.events}\` SET sky_computed = 0 WHERE sky_computed = 1 AND (id IN ` +
+    `(SELECT event_id FROM \`${t.body_positions}\` WHERE body <> 'Sun' AND helio_dist_au IS NULL)` +
+    // marked done but no positions saved (an earlier write failed): compute again
+    ` OR NOT EXISTS (SELECT 1 FROM \`${t.body_positions}\` b WHERE b.event_id = \`${t.events}\`.id))`);
   return res.affectedRows;
 }
 
@@ -126,7 +128,7 @@ async function requeueOldEvents(cfg, log) {
   const conn = await connect(cfg, true);
   try {
     const n = await requeueWithoutHelio(conn, prefix);
-    if (n) log(`${n} ältere Events werden neu berechnet (Positionen von der Sonne aus fehlten noch).`);
+    if (n) log(`${n} ältere Events werden neu berechnet (Positionen fehlten noch).`);
     return n;
   } finally {
     await conn.end().catch(() => {});
@@ -159,9 +161,9 @@ async function setupDb(cfg, log) {
     }
     await addMissingColumns(conn, prefix, log);
     const n = await requeueWithoutHelio(conn, prefix);
-    if (n) log(`${n} ältere Events werden neu berechnet (Positionen von der Sonne aus fehlten noch). Das dauert ein paar Minuten.`);
+    if (n) log(`${n} ältere Events werden neu berechnet (Positionen fehlten noch). Das dauert ein paar Minuten.`);
   } catch (err) {
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }
@@ -226,7 +228,7 @@ async function checkTables(cfg) {
     conn = await connect(cfg, true);
     return { prefix, ...checkStructure(await readStructure(conn, cfg.database, prefix), prefix) };
   } catch (err) {
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }
@@ -307,7 +309,7 @@ async function verifyDb(cfg, log) {
     if (n) log(`${n} ältere Events werden neu berechnet.`);
   } catch (err) {
     if (err.tablesIncomplete) throw err;
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }
@@ -328,5 +330,5 @@ async function countEvents(cfg) {
 
 module.exports = {
   testDb, setupDb, verifyDb, checkTables, runSql, schemaSql, readStructure, countEvents, requeueOldEvents, schemaStatements,
-  tableMode, TABLE_MODES, ADDED_COLUMNS, explainDbError: explain,
+  tableMode, TABLE_MODES, ADDED_COLUMNS, explainDbError: explain, requeueWithoutHelio,
 };

@@ -10,7 +10,7 @@ const { execFile } = require('node:child_process');
 const { readAsset } = require('../shared/assets');
 const { testDb, setupDb, verifyDb, checkTables, runSql, schemaSql, tableMode, countEvents, requeueOldEvents } = require('./lib/db');
 const { SPEC } = require('../shared/schema-spec');
-const { normalizePrefix } = require('../shared/tables');
+const { normalizePrefix, nameProblem } = require('../shared/tables');
 const { buildFlowImport } = require('../node-red/flow-builder');
 const { NodeRed, testNodeRed, scanNodeRed } = require('./lib/nodered');
 const { testGrafana, setupGrafana } = require('./lib/grafana');
@@ -58,6 +58,8 @@ function tableTask(prefix) {
 
 /** Flow for Menu > Import in the Node-RED editor, with this person's database address and table prefix. */
 function flowExport(db, owner) {
+  const problem = nameProblem(owner);
+  if (problem) throw new Error(problem);
   const s = dbForServers(db);
   const prefix = normalizePrefix(db.tablePrefix);
   const flow = buildFlowImport({ dbHost: s.host, dbPort: s.port, dbName: s.database, owner, tablePrefix: prefix });
@@ -73,7 +75,8 @@ async function install(cfg, send) {
   const log = (message) => send({ type: 'log', message });
   const result = {};
   const owner = String(cfg.owner || '').trim();
-  if (!owner) throw new Error('Bitte oben deinen Namen eintragen.');
+  const problem = nameProblem(owner);
+  if (problem) throw new Error(problem);
 
   if (cfg.steps.db) {
     if (tableMode(cfg.db) === 'auto') {
@@ -163,6 +166,12 @@ async function handle(req, res) {
   // Only answer requests addressed to this local server (protects against DNS rebinding).
   if (req.headers.host !== `127.0.0.1:${port}` && req.headers.host !== `localhost:${port}`) {
     return sendJson(res, 403, { error: 'forbidden' });
+  }
+
+  // The Lern-Cockpit's fonts (embedded, so the setup works offline). Not secret: no token needed.
+  if (req.method === 'GET' && url.pathname === '/fonts.css') {
+    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'max-age=86400' });
+    return res.end(readAsset('lern-cockpit/ui/fonts.css'));
   }
 
   if (req.method === 'GET' && url.pathname === '/') {

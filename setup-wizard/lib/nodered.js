@@ -28,10 +28,10 @@ class NodeRed {
       });
     } catch (err) {
       const code = err.cause?.code || err.name;
-      if (code === 'ECONNREFUSED') throw new Error(`Unter ${this.url} läuft kein Node-RED. Stimmen IP-Adresse und Port?`);
-      if (code === 'TimeoutError' || code === 'UND_ERR_CONNECT_TIMEOUT') throw new Error(`${this.url} antwortet nicht. Stimmt die IP-Adresse?`);
-      if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${this.url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`);
-      throw new Error(`${this.url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`);
+      if (code === 'ECONNREFUSED') throw new Error(`Unter ${this.url} läuft kein Node-RED. Stimmen IP-Adresse und Port?`, { cause: err });
+      if (code === 'TimeoutError' || code === 'UND_ERR_CONNECT_TIMEOUT') throw new Error(`${this.url} antwortet nicht. Stimmt die IP-Adresse?`, { cause: err });
+      if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${this.url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`, { cause: err });
+      throw new Error(`${this.url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`, { cause: err });
     }
     const text = await res.text();
     let data = text;
@@ -111,13 +111,20 @@ class NodeRed {
 
   /** Clicks the backfill inject node with a custom year range. */
   async injectBackfill(year, minmag) {
+    const y = Number(year);
+    const m = Number(minmag);
+    if (!Number.isInteger(y) || y < FIRST_BACKFILL_YEAR || y > new Date().getUTCFullYear()) throw new Error(`Jahr ${year} geht nicht (${FIRST_BACKFILL_YEAR} bis heute).`);
+    if (!BACKFILL_MAGS.includes(m)) throw new Error(`Magnitude ${minmag} geht nicht (${BACKFILL_MAGS.join(', ')}).`);
     await this.login();
-    const payload = JSON.stringify({ start: `${year}-01-01`, end: `${Number(year) + 1}-01-01`, minmag: Number(minmag) });
+    const payload = JSON.stringify({ start: `${y}-01-01`, end: `${y + 1}-01-01`, minmag: m });
     await this.request('POST', `/inject/${BACKFILL_NODE_ID}`, {
       __user_inject_props__: [{ p: 'payload', v: payload, vt: 'json' }],
     });
   }
 }
+
+const FIRST_BACKFILL_YEAR = 1990;
+const BACKFILL_MAGS = [4.5, 5, 6];
 
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 

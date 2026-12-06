@@ -41,9 +41,19 @@ function withPrefix(sql, prefix) {
     .replace(/\bCONSTRAINT\s+(\w+)/gi, (m, name) => m.replace(name, prefix + name));
 }
 
+/**
+ * Pascal's decision 5: a name without Latin letters ("Ольга", "李雷") would give an empty prefix,
+ * which silently means the SHARED tables. So the wizard asks for a Latin spelling instead.
+ * Returns a German message, or '' when the name is fine.
+ */
+function nameProblem(name) {
+  if (!String(name || '').trim()) return 'Bitte oben deinen Namen eintragen.';
+  return prefixFromName(name) ? '' : 'Bitte deinen Namen in lateinischen Buchstaben eintragen (z. B. „Olga“ statt „Ольга“). Daraus entstehen deine eigenen Tabellen und dein Dashboard.';
+}
+
 /** {events: 'anna_events', body_positions: ..., aspects: ...} */
 function tableNames(prefix) {
   return Object.fromEntries(PERSONAL_TABLES.map((t) => [t, (prefix || '') + t]));
 }
 
-module.exports = { PERSONAL_TABLES, prefixFromName, normalizePrefix, withPrefix, tableNames };
+module.exports = { PERSONAL_TABLES, prefixFromName, nameProblem, normalizePrefix, withPrefix, tableNames };

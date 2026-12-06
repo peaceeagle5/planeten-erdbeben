@@ -418,7 +418,8 @@ function refusal(name, command) {
     return `${name}: Dieser Befehl ist im Lern-Cockpit nicht verfügbar. "hilfe" zeigt, was geht.\n`
       + 'Für alles andere: das normale Terminal (PowerShell, Terminal) im Ordner meine-uebungen öffnen.\n';
   }
-  if (/[;&|<>`]|\$\(/.test(command)) return 'Bitte nur einen Befehl pro Zeile – ; & | < > sind hier nicht erlaubt.\n';
+  // Real protection is the token; this filter only keeps pupils to one plain command per line.
+  if (/[;&|<>`\r\n]|\$\(/.test(command)) return 'Bitte nur einen Befehl pro Zeile – ; & | < > sind hier nicht erlaubt.\n';
   if (child) return 'Es läuft schon ein Befehl. Strg+C bricht ihn ab.\n';
   return null;
 }
@@ -545,12 +546,20 @@ function readBody(req) {
 /** Read-only view of other project files that the explanations link to (never secrets). */
 function projectFile(relPath) {
   const p = path.resolve(PROJECT, String(relPath || ''));
-  const parts = path.relative(PROJECT, p).split(path.sep);
-  const secret = parts.some((s) => s.startsWith('.env') || s === '.git' || s === 'node_modules' || /cred/i.test(s));
-  if (!inside(PROJECT, p) || secret) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
-  if (!fs.existsSync(p) || !fs.statSync(p).isFile()) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
-  if (fs.statSync(p).size > 500_000) throw new HttpError(413, 'Die Datei ist zu groß für die Anzeige.');
-  return fs.readFileSync(p, 'utf8');
+  const forbidden = () => new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
+  if (!inside(PROJECT, p)) throw forbidden(); // outside the project: don't even say whether it exists
+  if (!fs.existsSync(p)) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
+  // Real path (follows symlinks) and lower case: macOS and Windows treat ".ENV" like ".env".
+  const real = fs.realpathSync(p);
+  const parts = path.relative(fs.realpathSync(PROJECT), real).toLowerCase().split(path.sep);
+  const secret = parts.some((s) => s.startsWith('.env') || s.startsWith('.config') || s === '.git'
+    || s === 'node_modules' || s === 'backup' || /cred/.test(s));
+  // node-red/data holds settings.js (credentialSecret, adminAuth hash) and the flow credentials.
+  const noderedData = parts[0] === 'node-red' && parts[1] === 'data';
+  if (!inside(fs.realpathSync(PROJECT), real) || secret || noderedData) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
+  if (!fs.statSync(real).isFile()) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
+  if (fs.statSync(real).size > 500_000) throw new HttpError(413, 'Die Datei ist zu groß für die Anzeige.');
+  return fs.readFileSync(real, 'utf8');
 }
 
 function readWorkFile(relPath) {
@@ -595,8 +604,18 @@ const ROUTES = {
   'POST /api/complete': async ({ req }) => ({ matches: complete((await readBody(req)).word) }),
 };
 
+/** True if the request is addressed to this local server (protects against DNS rebinding, like the setup wizard). */
+function isLocalHost(req) {
+  const port = req.socket.localPort;
+  return req.headers.host === `127.0.0.1:${port}` || req.headers.host === `localhost:${port}`;
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
+  if (!isLocalHost(req)) {
+    sendJson(res, 403, { error: 'forbidden' });
+    return;
+  }
   const asset = req.method === 'GET' && UI_ASSETS[url.pathname];
   if (asset) {
     res.writeHead(200, { 'Content-Type': `${asset[1]}; charset=utf-8`, 'Cache-Control': 'no-store' });

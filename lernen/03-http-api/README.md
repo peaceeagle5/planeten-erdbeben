@@ -76,7 +76,9 @@ const obj  = JSON.parse(text);                                // Text → Objekt
 
 ```js
 const server = http.createServer((req, res) => {       // diese Funktion läuft bei JEDER Anfrage
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  let url;                                               // feste Basis + try/catch: eine kaputte Anfrage
+  try { url = new URL(req.url, 'http://localhost'); }     // darf den Server nicht abstürzen lassen
+  catch { return send(res, 400, { error: 'Bad request path' }); }
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
   if (url.pathname === '/health') return send(res, 200, { status: 'ok' });
   if (url.pathname === '/api/sky') {

@@ -134,12 +134,14 @@ function distanceKm(a, b) {
 
 /**
  * Keeps only main shocks: a quake drops out if there is a stronger one (or an equally strong, earlier
- * one) within `days` and `km`. Aftershocks and foreshocks of a sequence go, the main shock stays.
+ * one; for exact duplicates the smaller id wins) within `days` and `km`. Aftershocks and foreshocks of a sequence go, the main shock stays.
  * The Grafana panel uses the same rule in SQL (grafana/queries.sql, query 13).
  */
 function decluster(quakes, { days = 3, km = 300 } = {}) {
   const ms = days * 24 * 3600 * 1000;
-  const stronger = (s, q) => s.mag > q.mag || (s.mag === q.mag && s.time < q.time);
+  // Last tie-break on the id: exact duplicates (same magnitude and time) must not both survive.
+  const stronger = (s, q) => s.mag > q.mag || (s.mag === q.mag && (s.time < q.time
+    || (s.time === q.time && String(s.sourceId) < String(q.sourceId))));
   return quakes.filter((q) => !quakes.some((s) => s !== q && stronger(s, q)
     && Math.abs(s.time - q.time) <= ms && distanceKm(s, q) <= km));
 }
@@ -222,9 +224,12 @@ function compare(rows, { metric, body = 'Moon', step = 30, ...select } = {}) {
   const times = quakes.map((q) => q.time);
   const spanDays = times.length ? (Math.max(...times) - Math.min(...times)) / (24 * 3600 * 1000) : 0;
   const cycle = cycleDays(metric, body);
+  // One group empty (e.g. controls not computed yet): nothing to compare, the χ² test is undefined.
+  const comparable = Q > 0 && C > 0;
+  if (!comparable) { chi = 0; df = 0; }
   return {
     metric, body: m.perBody ? body : null, label: m.label, step: m.kind === 'angle' ? step : null,
-    cycleDays: cycle, spanDays, fair: Math.min(spanDays, CONTROL_WINDOW_DAYS) >= MIN_CYCLES * cycle,
+    cycleDays: cycle, spanDays, fair: comparable && Math.min(spanDays, CONTROL_WINDOW_DAYS) >= MIN_CYCLES * cycle, comparable,
     quakes: Q, controls: C, skipped: quakes.length - qv.length,
     bins: rowsOut, chi, df: Math.max(0, df), p: chiSquareP(chi, Math.max(0, df)),
   };
@@ -262,9 +267,11 @@ function combinations() {
  */
 function scan(rows, { step = 30, periods = null, ...select } = {}) {
   const unfair = [];
+  const empty = []; // no data for quakes or controls: not a test, so not counted in the correction
   const results = combinations().filter(({ metric, body }) => {
     const r = compare(rows, { metric, body, step, ...select, ...(periods ? { from: periods[0].from, to: periods[0].to } : {}) });
-    if (!r.fair) unfair.push({ metric, body, cycleDays: r.cycleDays, spanDays: r.spanDays });
+    if (!r.comparable) empty.push({ metric, body });
+    else if (!r.fair) unfair.push({ metric, body, cycleDays: r.cycleDays, spanDays: r.spanDays });
     return r.fair;
   }).map(({ metric, body }) => {
     const opts = { metric, body, step, ...select };
@@ -278,7 +285,7 @@ function scan(rows, { step = 30, periods = null, ...select } = {}) {
   const tests = results.reduce((n, r) => n + r.result.bins.length, 0);
   for (const r of results) r.pAll = r.best ? Math.min(1, r.best.p * tests) : 1;
   results.sort((a, b) => (a.best?.p ?? 1) - (b.best?.p ?? 1));
-  return { tests, results, unfair };
+  return { tests, results, unfair, empty };
 }
 
 module.exports = {

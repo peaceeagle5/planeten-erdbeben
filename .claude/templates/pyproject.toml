@@ -1,0 +1,43 @@
+# Copied by the senior coder when a Python stack is chosen. Rename the project.
+[project]
+name = "my-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "bandit", "pip-audit"]
+
+[tool.setuptools.packages.find]
+exclude = ["tests*", "learn*", "docs*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["learn", ".venv", "venv"]
+
+[tool.ruff.lint]
+# E/F errors, I imports, B bugbear, UP modern syntax, N naming, SIM simplify,
+# C90 complexity, D docstrings (the documenter's rule – not required in tests)
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "C90", "D"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.mypy]
+strict = true
+exclude = ["^learn/", "^\\.venv/", "^venv/", "^build/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--cov --cov-report=term-missing --cov-fail-under=85"
+
+[tool.coverage.run]
+source = ["."]
+omit = ["tests/*", "learn/*", ".venv/*", "venv/*"]

@@ -31,6 +31,9 @@ Node.js unter Windows geht auch per Befehl: `winget install -e --id OpenJS.NodeJ
 **Im Schulnetz mit Proxy (Windows):** Dort scheitern Downloads mit npm, git und winget, bis der Proxy eingetragen
 ist. Dafür gibt es zwei Doppelklick-Skripte im Ordner [proxy-windows/](proxy-windows/README.md): erst
 `proxy-setup.cmd`, dann `install-pakete.cmd` (Node.js, Git), dann noch einmal `proxy-setup.cmd`.
+Beide Skripte brauchen **Adminrechte** und fragen danach: `install-pakete.cmd` installiert Programme für den ganzen
+PC, `proxy-setup.cmd` trägt den Proxy auch in winget und den Windows-Systemproxy ein. Ohne Admin-Konto geht das
+nicht, dann bitte die Lehrkraft oder die IT fragen. Warum genau: [proxy-windows/README.md](proxy-windows/README.md).
 
 **Windows:** Docker Desktop braucht **WSL 2**. Der Installer bietet es an; falls nicht, in einer PowerShell
 „Als Administrator ausführen“: `wsl --install`, danach neu starten. Meldet Docker „Virtualization not enabled“,
@@ -83,13 +86,18 @@ npm run setup
 ```
 Im Browser öffnet sich der Setup-Assistent:
 1. **Dein Name** eintragen. Daraus entsteht der **Tabellen-Präfix** (z. B. `anna_`): Deine Erdbeben landen in
-   eigenen Tabellen wie `anna_events`.
+   eigenen Tabellen wie `anna_events`. Der Name braucht **lateinische Buchstaben**: „Ольга“ oder „李雷“ lehnt der
+   Assistent ab und bittet um eine lateinische Schreibweise (z. B. „Olga“). Sonst wäre der Präfix leer, und du
+   würdest ohne es zu merken in den gemeinsamen Tabellen landen.
 2. Auf **„Lokale Docker-Umgebung“** klicken. Alle Felder füllen sich, die Ports kommen aus der `.env`, falls es eine gibt.
 3. **„Alles einrichten“**. Nach etwa einer Minute sind alle Schritte grün.
    Wer üben möchte: bei der Datenbank „Tabellen: **selbst schreiben**“ oder „**kopieren und einfügen**“ wählen, und
    bei Node-RED „**Flow als JSON exportieren**“, dann selbst importieren (Lerneinheiten 06 und 07).
-4. Unten bei **„Ältere Erdbeben laden“** das Jahr **2025** wählen und auf **„Erdbeben laden“** klicken.
-   Nach ein paar Minuten zeigen die Zähler rund 1500 Erdbeben.
+4. Unten bei **„Ältere Erdbeben laden“** das Jahr **2025** wählen (Mindest-Magnitude **4.5** ist schon
+   eingestellt, wie bei den Live-Daten) und auf **„Erdbeben laden“** klicken. Ein Jahr sind rund **8500 Erdbeben**
+   (Stärke 4,5 und mehr; dazu genauso viele Kontroll-Events). Node-RED berechnet bis zu 600 Events pro Minute,
+   darum dauert es etwa **eine halbe Stunde**, bis der Zähler „warten“ wieder bei 0 ist. Das Dashboard kannst du
+   schon vorher öffnen. Auch das **laufende Jahr** lässt sich laden: Es füllt die Lücke bis heute.
 5. **„Setup beenden“**.
 
 Jetzt kannst du öffnen:
@@ -100,9 +108,14 @@ Jetzt kannst du öffnen:
 | Grafana | http://127.0.0.1:3000 | `admin` / `admin-lernen` |
 
 Im Dashboard „Planeten & Erdbeben (Dein Name)“:
-- **Auf ein Erdbeben in der Karte klicken**, dann „Show the sky at this quake“: Oben steht der Himmel bei diesem
-  Beben, darunter das **Sonnensystem** in diesem Moment. Oben bei **„View“** zwischen Karte und Sonnensystem wechseln.
-- Ganz unten der **„Correlation finder“**: Gibt es eine Mondstellung bei Erdbeben häufiger als zufällig?
+- Ganz oben das Panel **„Pipeline“**: wie viele **Erdbeben** und **Kontrollen** in der Datenbank sind, und wie viele
+  noch **warten** (Planetenpositionen noch nicht berechnet).
+- **Auf ein Erdbeben in der Karte klicken**, dann „Himmel bei diesem Beben zeigen“: Oben im Panel „Himmel beim
+  gewählten Erdbeben“ steht der Himmel bei diesem Beben, dazu das **„Sonnensystem beim gewählten Beben“**.
+  In Grafana 13 oben bei **„Ansicht“** zwischen Erdkarte und Sonnensystem wechseln. Der Link **„Neuestes Beben“**
+  oben rechts springt zurück zum jüngsten Beben.
+- Farben in allen Vergleichen: **rosa = Erdbeben**, **blau = Kontrolle** (gleicher Ort, zufällige Zeit).
+- Ganz unten der **„Zusammenhang-Finder“**: Gibt es eine Mondstellung bei Erdbeben häufiger als zufällig?
   Ausführlicher im Terminal: `npm run korrelation` (Lerneinheit 11).
 
 ## 6. Jeden Tag
@@ -138,12 +151,13 @@ PC aus erreichbar (`127.0.0.1`), nicht aus dem Netzwerk.
 | `Cannot connect to the Docker daemon` / `open //./pipe/docker_engine` | Docker Desktop ist nicht gestartet. Öffnen und warten, bis unten „Engine running“ steht. |
 | `port is already allocated` / `address already in use` | Ein anderes Programm (z. B. XAMPP auf 3306) belegt den Port. Entweder das andere Programm beenden, oder neben `compose.yaml` eine Datei `.env` anlegen mit z. B. `DB_PORT=3307` (oder `NODERED_PORT=1881`, `GRAFANA_PORT=3001`), dann `docker compose up -d`. Der Knopf „Lokale Docker-Umgebung“ im Setup liest die Ports aus dieser `.env` (der „Erweitert“-Port bleibt 3306). |
 | Linux: `error while loading shared libraries: libatomic.so.1` beim Start des Setup-Programms | Einmal `sudo apt install libatomic1`, dann neu starten. (Oder `npm run setup` benutzen.) |
+| Setup: „Bitte deinen Namen in lateinischen Buchstaben eintragen …“ | Der Name hat keinen lateinischen Buchstaben (z. B. „Ольга“). Dieselbe Person in lateinischer Schrift eintragen, z. B. „Olga“. |
 | Setup: „Unter http://127.0.0.1:1880 läuft kein Node-RED“ | `docker compose ps`: läuft `nodered`? Sonst `docker compose up -d`. |
 | Setup: „Warte auf die ersten Daten …“ endet mit Warnung | Der Node-RED-Container braucht Internet (für USGS und npm). `docker compose logs nodered` zeigt den Fehler. |
 | Labor: Node-RED auf dem Raspberry Pi bekommt keine Daten, das Netz hat einen Proxy | [LABOR-PROXY.md](LABOR-PROXY.md) |
 | SQL-Übungen werden übersprungen: „Datenbank nicht erreichbar“ | Docker-Umgebung starten. Bei geändertem Port: der Wert aus `.env` wird automatisch benutzt. |
-| Grafana zeigt „No data“ | Backfill (Schritt 5.4) gemacht? Zeitbereich oben rechts auf „Last 2 years“. |
-| Sonnensystem-Panel: „Positions seen from the Sun are still being computed“ | Node-RED rechnet die Beben gerade (neu). Zähler „pending“ im Pipeline-Panel beobachten, nach ein paar Minuten ist es fertig. |
+| Grafana zeigt „No data“ oder „Noch keine Beben – im Setup „Erdbeben laden“ klicken oder 5 Minuten warten“ | Backfill (Schritt 5.4) gemacht? Zeitbereich oben rechts auf „Last 2 years“ (bzw. „Letzte 2 Jahre“). |
+| Sonnensystem-Panel: „Die Positionen von der Sonne aus werden noch berechnet (Node-RED) …“ | Node-RED rechnet die Beben gerade (neu). Zähler „warten“ im Panel „Pipeline“ beobachten. Er sinkt um bis zu 600 pro Minute; nach einem Backfill dauert das etwa eine halbe Stunde. |
 | Sonnensystem-Panel leer oder „Panel plugin not found“ | Das Plugin Business Charts fehlt. In Docker: `docker compose up -d grafana` (installiert es beim Start). Sonst siehe [README.md](README.md), Abschnitt Grafana. |
 | `npm install`: `ETIMEDOUT`, `ECONNRESET` oder `self-signed certificate` im Schulnetz | Der Proxy ist nicht eingetragen: [proxy-windows/](proxy-windows/README.md). |
 

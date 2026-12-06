@@ -2,7 +2,6 @@
   "name": "planeten-erdbeben",
   "scripts": {
     "api": "node app.js",
-    "node-red": "node-red --userDir node-red/data ../flow.json",
     "setup": "node setup-wizard/server.js",
     "build-setup": "node setup-wizard/build.js",
     "build-cockpit": "node lern-cockpit/build.js",
@@ -14,12 +13,14 @@
     "korrelation": "node tools/korrelation.js"
   },
   "dependencies": {
-    "astronomy-engine": "^2.1.19"
+    "astronomy-engine": "^2.1.19",
+    "mysql2": "^3.26.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
-    "mysql2": "^3.24.6",
+    "globals": "^17.15.0",
     "prettier": "^3.10.1"
   }
 }

@@ -23,21 +23,37 @@ const NAMEN = {
 };
 const BEREICH = { 'nearest 20 %': 'nächste 20 %', 'farthest 20 %': 'fernste 20 %' };
 
+const VALUE_OPTIONS = ['metrik', 'koerper', 'schritt', 'minmag', 'praefix'];
+const USAGE = `Möglich: --${VALUE_OPTIONS.join(' <Wert>, --')} <Wert>, --suche, --mit-nachbeben`;
+const EXAMPLE = { metrik: 'moon-phase', koerper: 'Moon', schritt: '30', minmag: '5', praefix: 'anna_' };
+
 function args(argv) {
   const o = { metrik: 'moon-phase', koerper: 'Moon', schritt: 30, minmag: 0, praefix: '', suche: false, nachbeben: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--suche') o.suche = true;
+    if (a === '--help' || a === '-h') o.hilfe = true;
+    else if (a === '--suche') o.suche = true;
     else if (a === '--mit-nachbeben') o.nachbeben = true;
-    else if (a.startsWith('--')) o[a.slice(2)] = argv[++i];
+    else if (a.startsWith('--') && VALUE_OPTIONS.includes(a.slice(2))) {
+      const value = argv[++i];
+      if (value === undefined || value.startsWith('--')) throw new Error(`Nach ${a} fehlt der Wert, z. B. ${a} ${EXAMPLE[a.slice(2)]}`);
+      o[a.slice(2)] = value;
+    }
+    else throw new Error(`Unbekannte Option "${a}". ${USAGE}`);
   }
   o.schritt = Number(o.schritt);
-  o.minmag = Number(o.minmag);
+  const mag = String(o.minmag).trim().replace(',', '.'); // deutsches Komma erlauben: 4,5
+  // Only plain decimals: Number() would also read '0x5' as 5 and '1e0' as 1.
+  o.minmag = /^\d+(\.\d+)?$/.test(mag) ? Number(mag) : NaN;
   if (!c.METRICS[o.metrik]) throw new Error(`Unbekannte Metrik "${o.metrik}". Möglich: ${Object.keys(c.METRICS).join(', ')}`);
   if (!c.BODIES.includes(o.koerper)) throw new Error(`Unbekannter Körper "${o.koerper}". Möglich: ${c.BODIES.join(', ')}`);
-  if (!(o.schritt > 0 && o.schritt <= 180)) throw new Error('--schritt muss zwischen 1 und 180 liegen.');
+  if (!(o.schritt >= 1 && o.schritt <= 180)) throw new Error('--schritt muss zwischen 1 und 180 liegen.');
+  if (!(Number.isFinite(o.minmag) && o.minmag >= 0 && o.minmag <= 10)) throw new Error('--minmag muss eine Zahl zwischen 0 und 10 sein, z. B. 4.5 oder 4,5.');
   return o;
 }
+
+/** DECIMAL-Spalten kommen von mysql2 als Text ("5.20"): in Zahlen umwandeln, NULL bleibt null. */
+const num = (v) => (v === null || v === undefined ? null : Number(v));
 
 /** Alle Events mit den Positionen aller Körper (eine Zeile pro Event). */
 async function laden(prefix) {
@@ -55,11 +71,11 @@ async function laden(prefix) {
     const bodies = new Map();
     for (const p of pos) {
       if (!bodies.has(p.event_id)) bodies.set(p.event_id, {});
-      bodies.get(p.event_id)[p.body] = { alt: p.altitude_deg, eclLon: p.ecl_lon_deg, dist: p.distance_au, helioDist: p.helio_dist_au };
+      bodies.get(p.event_id)[p.body] = { alt: num(p.altitude_deg), eclLon: num(p.ecl_lon_deg), dist: num(p.distance_au), helioDist: num(p.helio_dist_au) };
     }
     return events.map((e) => ({
       kind: e.kind, sourceId: e.source_id, pairedWith: e.paired_with, time: e.time_utc.getTime(),
-      lat: e.latitude, lon: e.longitude, mag: e.magnitude, moonPhase: e.moon_phase_deg, bodies: bodies.get(e.id) || {},
+      lat: num(e.latitude), lon: num(e.longitude), mag: num(e.magnitude), moonPhase: num(e.moon_phase_deg), bodies: bodies.get(e.id) || {},
     }));
   } finally {
     await conn.end();
@@ -71,11 +87,13 @@ const pct = (v) => (v === null ? '–' : `${v >= 0 ? '+' : ''}${v.toFixed(0)} %`
 const pWert = (p) => (p < 0.001 ? '< 0,001' : p.toFixed(3).replace('.', ','));
 const datum = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+const MIN_GEGENPROBE = 20;
+
 /** Zeitraum in zwei Hälften mit gleich vielen Beben: in der ersten finden, in der zweiten prüfen. */
 function haelften(rows, o) {
   const { quakes } = c.selectEvents(rows, { minMag: o.minmag, declustered: !o.nachbeben });
   const times = quakes.map((q) => q.time).sort((a, b) => a - b);
-  if (times.length < 20) return null;
+  if (times.length < MIN_GEGENPROBE) return null;
   const mid = times[Math.floor(times.length / 2)];
   return [{ from: times[0], to: mid, name: `${datum(times[0])} bis ${datum(mid - 1)}` },
     { from: mid, to: times[times.length - 1] + 1, name: `${datum(mid)} bis ${datum(times[times.length - 1])}` }];
@@ -90,6 +108,11 @@ function einzeln(rows, o) {
     ? `${r.quakes} Beben (mit Nachbeben) gegen ${r.controls} Kontroll-Events`
     : `${r.quakes} Hauptbeben (von ${alle.quakes}; Nachbeben: gleiche Gegend ≤ 300 km, ≤ 3 Tage) gegen ${r.controls} Kontroll-Events`);
   if (r.skipped) console.log(`(${r.skipped} Beben ohne Wert, z. B. noch nicht neu berechnet)`);
+  if (!r.comparable) {
+    console.log(`\n⚠ Kein Vergleich möglich: ${r.quakes} Beben mit Wert, ${r.controls} Kontroll-Events mit Wert. Beide Gruppen brauchen Werte` +
+      '\n  (sind die Kontroll-Events schon berechnet? Stimmt --minmag?).');
+    return;
+  }
   if (!r.fair) {
     console.log(`\n⚠ Nicht aussagekräftig: Das wiederholt sich erst nach ${Math.round(r.cycleDays)} Tagen. Die Beben umfassen ${Math.round(r.spanDays)} Tage,` +
       `\n  die Kontroll-Events liegen in den ${c.CONTROL_WINDOW_DAYS} Tagen davor. Für einen fairen Vergleich müssten beide mindestens` +
@@ -105,7 +128,10 @@ function einzeln(rows, o) {
   console.log('„p korrigiert“ = p × Anzahl der Bereiche: Wer viele Bereiche ansieht, findet sonst immer etwas.');
 
   const periods = haelften(rows, o);
-  if (!periods) return;
+  if (!periods) {
+    console.log(`\nGegenprobe übersprungen: Dafür braucht es mindestens ${MIN_GEGENPROBE} Beben (zwei Hälften).`);
+    return;
+  }
   const rep = c.replicate(rows, opts, periods);
   if (!rep.best) return;
   if (!rep.found.fair || !rep.check.fair) {
@@ -128,6 +154,7 @@ function suche(rows, o) {
       s.unfair.slice(0, 4).map((u) => `${u.metric}/${u.body} ${Math.round(u.cycleDays)} Tage`).join(', ') + '.');
     console.log('Dafür bräuchte man Beben und Kontrollen über viele Jahre.');
   }
+  if (s.empty.length) console.log(`Ohne Daten (${s.empty.length} Kombinationen, nicht mitgezählt): ${s.empty.slice(0, 4).map((e) => `${e.metric}/${e.body}`).join(', ')}.`);
   console.log('');
   console.log('Metrik       Körper   Bereich         Unterschied        p   p (alle Tests)   Gegenprobe');
   for (const r of s.results.slice(0, 12)) {
@@ -143,6 +170,7 @@ function suche(rows, o) {
 
 async function main() {
   const o = args(process.argv.slice(2));
+  if (o.hilfe) { console.log(`npm run korrelation -- [Optionen]\n${USAGE}`); return; }
   const rows = await laden(normalizePrefix(o.praefix));
   if (!rows.some((r) => r.kind === 'earthquake')) throw new Error('Keine berechneten Erdbeben in der Datenbank.');
   if (o.suche) suche(rows, o); else einzeln(rows, o);
