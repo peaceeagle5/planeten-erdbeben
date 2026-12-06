@@ -43,5 +43,5 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 ## Still open (not done)
 - Decision 1 (teacher).
 - Reviewer round: two bugs from my own edits were caught and fixed (cockpit page cut off by the terminal-colour edit; wizard backfill year list empty). New tests now guard both.
-- The local Node-RED now runs the fixed flow (wizard rerun on local Docker, shared tables, 2313 quakes). My first rerun accidentally used the name-based prefix and created empty `pascal_events`, `pascal_body_positions`, `pascal_aspects` (26 test events). They are unused; delete them? (needs Pascal's ok)
+- The local Node-RED now runs the fixed flow (wizard rerun on local Docker, shared tables, 2313 quakes). My first rerun accidentally created `pascal_*` test tables (26 test events); deleted on Pascal's ok (2026-12-06).
 - The Pi still runs the old flow and dashboard until the wizard is rerun there.
