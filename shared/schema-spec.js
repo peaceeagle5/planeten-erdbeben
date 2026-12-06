@@ -2,7 +2,7 @@
 // Daraus entstehen im Setup-Assistenten die Aufgabe "Tabellen selbst schreiben" und die Prüfung.
 // db/schema.sql ist die Musterlösung (ein Test prüft, dass beide zusammenpassen).
 //
-// Typ-Familien: int (TINYINT … BIGINT), number (DOUBLE, FLOAT, DECIMAL, auch int), text (VARCHAR, CHAR,
+// Typ-Familien: int (TINYINT … BIGINT), number (DOUBLE, FLOAT, DECIMAL mit Nachkommastellen), text (VARCHAR, CHAR,
 // TEXT, ENUM), datetime (DATETIME, TIMESTAMP).
 // nullable: true = Node-RED schreibt dort manchmal NULL (z. B. bei der Sonne), die Spalte MUSS NULL erlauben.
 // minLen: so viele Zeichen müssen hineinpassen (sonst bricht das Schreiben ab oder Werte werden abgeschnitten).
@@ -80,6 +80,10 @@ const FAMILY = {
   text: ['varchar', 'char', 'text', 'tinytext', 'mediumtext', 'longtext', 'enum'],
   datetime: ['datetime', 'timestamp'],
 };
+// Für Kommazahlen-Spalten (number) sind diese Typen zwar Zahlen, speichern aber keine Nachkommastellen:
+// alle Ganzzahlen und DECIMAL ohne Nachkommastellen (DECIMAL, DECIMAL(10), DECIMAL(10,0)).
+const rounds = (dt, columnType) => FAMILY.int.includes(dt)
+  || (dt === 'decimal' && !/decimal\(\s*\d+\s*,\s*[1-9]\d*\s*\)/i.test(columnType));
 const FAMILY_NAME = { int: 'eine Ganzzahl (z. B. INT)', number: 'eine Zahl (DOUBLE)', text: 'Text (VARCHAR)', datetime: 'ein Zeitpunkt (DATETIME)' };
 
 const sameCols = (a, b) => a.length === b.length && a.every((c, i) => c.toLowerCase() === b[i].toLowerCase());
@@ -111,6 +115,10 @@ function checkStructure(structure, prefix = '') {
       const dt = c.dataType.toLowerCase();
       if (!FAMILY[want.family].includes(dt)) {
         errors.push({ table, text: `Spalte ${want.name} ist ${c.columnType}, muss aber ${FAMILY_NAME[want.family]} sein.`, fix: `ALTER TABLE ${table} MODIFY ${want.name} ${want.type}${want.nullable ? ' NULL' : ''};` });
+        continue;
+      }
+      if (want.family === 'number' && rounds(dt, c.columnType)) {
+        errors.push({ table, text: `Spalte ${want.name} ist ${c.columnType} und speichert keine Nachkommastellen: ${want.desc} würde still gerundet.`, fix: `ALTER TABLE ${table} MODIFY ${want.name} ${want.type}${want.nullable ? ' NULL' : ''};` });
         continue;
       }
       if (want.values && dt === 'enum') {

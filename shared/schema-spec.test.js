@@ -120,3 +120,23 @@ test('mit Präfix: Tabellennamen und Lösungsvorschläge tragen ihn', () => {
   const r = checkStructure(s, 'anna_');
   assert.match(texts(r), /Die Tabelle anna_events fehlt/);
 });
+
+test('Ganzzahlen und DECIMAL ohne Nachkommastellen für Kommazahlen sind ein Fehler (sonst wird still gerundet)', () => {
+  const s = good();
+  const col = (table, name) => s[table].columns.find((c) => c.name === name);
+  Object.assign(col('events', 'latitude'), { dataType: 'int', columnType: 'int(11)' });
+  Object.assign(col('events', 'magnitude'), { dataType: 'tinyint', columnType: 'tinyint(4)' });
+  Object.assign(col('events', 'longitude'), { dataType: 'decimal', columnType: 'decimal(10,0)' });
+  Object.assign(col('body_positions', 'azimuth_deg'), { dataType: 'tinyint', columnType: 'tinyint(4)' });
+  const r = checkStructure(s);
+  assert.equal(r.ok, false);
+  for (const name of ['latitude', 'magnitude', 'longitude', 'azimuth_deg']) {
+    assert.match(texts(r), new RegExp(`Spalte ${name} .*Nachkommastellen`), name);
+  }
+});
+
+test('DECIMAL mit Nachkommastellen geht', () => {
+  const s = good();
+  Object.assign(s.events.columns.find((c) => c.name === 'latitude'), { dataType: 'decimal', columnType: 'decimal(9,6)' });
+  assert.deepEqual(checkStructure(s).errors, []);
+});
