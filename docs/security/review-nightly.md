@@ -221,3 +221,61 @@ are tracked in git, now or in the history.
 - [ ] Grafana gets read-only database access (M1).
 - [ ] Nothing runs as Administrator unless it has to (M3).
 - [ ] CI tokens are read-only except in the job that publishes (M6).
+
+## Re-review (2026-12-06, `git diff 0ade475..HEAD`, HEAD `30caaf0`)
+
+Mode 2 re-check of the fixes. No code was changed. Uncommitted UI edits were ignored.
+
+### Verdict: SECURITY BLOCKED, on H1 only
+
+H1 is the only thing still blocking, and it is a deployment decision, not a code bug. It counts
+as blocking until Pascal does one of two things: confirms every Node-RED on the Pi has
+`adminAuth`, or accepts the risk in writing. Either way it then drops to MEDIUM, and this review
+counts as **SECURITY APPROVED**. All the code fixes I checked are correct, apart from one gap
+in M4 (MEDIUM, does not block).
+
+### Checks run
+
+| Check | Result |
+|---|---|
+| `make audit` | 0 vulnerabilities |
+| `npm audit` (all deps, dev included) | 0 vulnerabilities (`cross-spawn` and `minimatch` updated) |
+| `npm ls mysql2 --omit=dev` | `mysql2@3.26.1` is now a runtime dependency, so the audit gate covers it |
+| Crash test, local `app.js` on 127.0.0.1 | `GET //[x HTTP/1.1` **still crashes the process** (see M4) |
+
+### Status of every finding
+
+| ID | Status | Notes |
+|---|---|---|
+| H1 | **open, Pascal decides** | No wizard warning and no `adminAuth` docs added yet. `nodered.js` still skips login silently when there is no auth |
+| M1 | open, Pascal decides | Grafana still uses the Node-RED DB user, and the hint still says `GRANT ALL` |
+| M2 | open, Pascal decides | No token field and no HTTPS. Basic auth over `http://` as before |
+| M3 | open, Pascal decides | `install-pakete.ps1` still runs `npm install` as admin |
+| M4 | **partly fixed** | Fixed base URL added, so a bad `Host` header no longer crashes it. But a bad request **path** still does: `new URL('//[x', 'http://localhost')` throws, and `app.js:47` has no try/catch. Verified against a local server: one request, process gone. `server.listen(PORT)` still listens on all interfaces. Same pattern in `lernen/03-http-api/bonus-server.js:20,34`. Wizard and cockpit are safe: their `handle()` has a `.catch` |
+| M5 | fixed | `mysql2` moved to `dependencies`; `npm audit fix` applied |
+| M6 | fixed | `release.yml`, `test.yml`, `checks.yml`: `contents: read`, write only on `publish`. `release-docs.yml` keeps write, which is fine: one job, no `npm`, it needs write to upload |
+| L1 | fixed | `\r\n` added to the filter, comment explains the token is the real protection |
+| L2 | fixed | Real path (symlinks followed), lower-case match, `.config*` and `backup/` blocked, 403 outside the project. Still a blocklist, so `dist/` and `.claude/` stay readable. Nothing sensitive is in them today (`.claude/settings.local.json` is gone). An allowlist would be safer, but this is optional |
+| L3 | fixed | `isLocalHost()` checks `Host` against `127.0.0.1:<port>` / `localhost:<port>` before anything else |
+| L4 | open, Pascal decides | Proxy script input still not checked |
+| L5 | open, Pascal decides | No warning line in the `compose.yaml` header yet |
+| L6 | fixed | Prefix regex in all three functions **and** in the copies inside `node-red/flow-import.json`, with tests |
+| Grafana vars | fixed | Every SQL use of `minmag`, `orb` and `body` now goes through `${x:sqlstring}` (number values wrapped in `CAST(... AS DECIMAL)`). What is left of plain `$body`/`$minmag`/`$orb` is in panel titles, descriptions and `replaceVariables` (JS data, not SQL), which is safe. `allowCustomValue: false` is extra protection on top; `:sqlstring` does the real work |
+
+### New issues from the fixes
+
+None. The `app.js` input checks are tight (ASCII-only decimal regex, a real calendar check,
+years 1600 to 2500 against the slow-loop DoS). `korrelation` now rejects unknown options. The
+only gap is the one left in M4.
+
+### Fix for M4 (about 5 lines)
+
+```js
+let url;
+try { url = new URL(req.url, 'http://localhost'); }
+catch { return send(res, 400, { error: 'Bad request' }); }
+// ...
+server.listen(PORT, process.env.HOST || '127.0.0.1', ...);
+```
+
+Do the same in `bonus-server.js`, because pupils copy that pattern.

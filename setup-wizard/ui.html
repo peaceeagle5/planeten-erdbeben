@@ -611,9 +611,12 @@ $('install').addEventListener('click', async () => {
     show('msg-install', 'err', err.message);
   }
   $('install').disabled = false;
+  if (!done) {
+    // no "done": whatever was still running did not finish (error line, exception or cut-off stream)
+    document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
+  }
   if (!done && !failedMsg) {
     // the stream ended without "done" and without an error: never leave "bitte warten" standing
-    document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
     show('msg-install', 'err', 'Die Einrichtung wurde unterbrochen (keine Antwort mehr vom Setup-Programm). Läuft das Setup-Fenster noch? Dann bitte noch einmal „Alles einrichten“ klicken.');
   }
   if (done) {

@@ -24,6 +24,7 @@ const NAMEN = {
 const BEREICH = { 'nearest 20 %': 'nächste 20 %', 'farthest 20 %': 'fernste 20 %' };
 
 const VALUE_OPTIONS = ['metrik', 'koerper', 'schritt', 'minmag', 'praefix'];
+const EXAMPLE = { metrik: 'moon-phase', koerper: 'Moon', schritt: '30', minmag: '5', praefix: 'anna_' };
 
 function args(argv) {
   const o = { metrik: 'moon-phase', koerper: 'Moon', schritt: 30, minmag: 0, praefix: '', suche: false, nachbeben: false };
@@ -31,7 +32,11 @@ function args(argv) {
     const a = argv[i];
     if (a === '--suche') o.suche = true;
     else if (a === '--mit-nachbeben') o.nachbeben = true;
-    else if (VALUE_OPTIONS.includes(a.slice(2))) o[a.slice(2)] = argv[++i];
+    else if (a.startsWith('--') && VALUE_OPTIONS.includes(a.slice(2))) {
+      const value = argv[++i];
+      if (value === undefined || value.startsWith('--')) throw new Error(`Nach ${a} fehlt der Wert, z. B. ${a} ${EXAMPLE[a.slice(2)]}`);
+      o[a.slice(2)] = value;
+    }
     else throw new Error(`Unbekannte Option "${a}". Möglich: --${VALUE_OPTIONS.join(' <Wert>, --')} <Wert>, --suche, --mit-nachbeben`);
   }
   o.schritt = Number(o.schritt);

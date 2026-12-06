@@ -14,3 +14,10 @@ test('--minmag rejects nonsense instead of silently using 0 quakes', () => {
     assert.throws(() => args(['--minmag', bad]), /--minmag muss eine Zahl zwischen 0 und 10/, bad);
   }
 });
+
+test('options need the two dashes and a value', () => {
+  assert.throws(() => args(['xxminmag', '5']), /Unbekannte Option "xxminmag"/);
+  assert.throws(() => args(['--praefix']), /Nach --praefix fehlt der Wert/);
+  assert.throws(() => args(['--minmag', '--suche']), /Nach --minmag fehlt der Wert/);
+  assert.equal(args(['--praefix', 'anna_', '--suche']).praefix, 'anna_');
+});

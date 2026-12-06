@@ -330,5 +330,5 @@ async function countEvents(cfg) {
 
 module.exports = {
   testDb, setupDb, verifyDb, checkTables, runSql, schemaSql, readStructure, countEvents, requeueOldEvents, schemaStatements,
-  tableMode, TABLE_MODES, ADDED_COLUMNS, explainDbError: explain,
+  tableMode, TABLE_MODES, ADDED_COLUMNS, explainDbError: explain, requeueWithoutHelio,
 };
