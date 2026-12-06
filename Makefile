@@ -8,7 +8,7 @@ install:
 	@if [ -f pyproject.toml ]; then pip install -e ".[dev]"; else echo "(no pyproject.toml – Python install skipped)"; fi
 
 # JavaScript: lint, unit tests, and the learning units with their model solutions.
-JS_TESTS = shared/ src/ grafana/ setup-wizard/lib/ lern-cockpit/ node-red/
+JS_TESTS = shared/ src/ grafana/ setup-wizard/lib/ lern-cockpit/ node-red/ tools/korrelation.test.js
 
 check-js:
 	@if [ -f package.json ]; then \
