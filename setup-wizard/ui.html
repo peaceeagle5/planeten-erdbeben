@@ -7,14 +7,16 @@
 <style>
   :root {
     --bg: #f5f6f8; --card: #ffffff; --text: #1c2330; --muted: #5d6778; --line: #d9dde4;
-    --accent: #3b5bdb; --accent-text: #ffffff; --ok: #2b8a3e; --warn: #c77700; --err: #c92a2a;
+    --accent: #3b5bdb; --accent-text: #ffffff; --ok: #237032; --warn: #9c5c00; --err: #c92a2a;
     --ok-bg: #ebfbee; --warn-bg: #fff4e6; --err-bg: #fff5f5; --input: #ffffff; --code: #eef0f4;
+    --field-line: #8c95a3; /* input edges: 3:1 on white (WCAG 1.4.11) */
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #12151b; --card: #1b2029; --text: #e4e7ec; --muted: #9aa3b2; --line: #2e3542;
-      --accent: #5c7cfa; --accent-text: #ffffff; --ok: #51cf66; --warn: #fcc419; --err: #ff6b6b;
+      --accent: #5c7cfa; --accent-text: #0b1020; --ok: #51cf66; --warn: #fcc419; --err: #ff6b6b;
       --ok-bg: #14281a; --warn-bg: #2b2210; --err-bg: #2d1515; --input: #12151b; --code: #252b36;
+      --field-line: #5d6778;
     }
   }
   * { box-sizing: border-box; }
@@ -31,7 +33,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
   label.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
   input[type=text], input[type=password], input[type=number], select {
-    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%;
+    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--field-line); border-radius: 6px; padding: 7px 9px; width: 100%;
   }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .big input { font-size: 18px; padding: 10px 12px; }
@@ -83,7 +85,8 @@
   .checklist code { display: block; margin-top: 4px; font-size: 12.5px; white-space: pre-wrap; }
   ol.howto { margin: 8px 0; padding-left: 22px; font-size: 14px; } ol.howto li { margin-bottom: 4px; }
   .mode { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-  .mode select { width: auto; }
+  .mode { flex-wrap: wrap; }
+  .mode select { width: auto; max-width: 100%; min-width: 0; }
 </style>
 </head>
 <body>
@@ -166,7 +169,7 @@
         <h3 class="sub">Dein SQL</h3>
         <p class="hint">Hier schreiben oder einfügen, dann „Ausführen“. Wird in diesem Browser gespeichert. Mehrere Befehle mit
           <code>;</code> trennen. Ändern statt neu anlegen: <code>ALTER TABLE</code>.</p>
-        <textarea id="sql-input" rows="12" spellcheck="false" placeholder="CREATE TABLE ..."></textarea>
+        <textarea id="sql-input" aria-label="Deine CREATE-TABLE-Befehle" rows="12" spellcheck="false" placeholder="CREATE TABLE ..."></textarea>
         <div class="row">
           <button type="button" id="sql-run">Ausführen</button>
           <button type="button" id="tables-check">Tabellen prüfen</button>
@@ -224,7 +227,7 @@
           <button type="button" id="flow-download" disabled>Herunterladen</button>
         </div>
         <div class="msg" id="msg-flow"></div>
-        <textarea id="flow-json" rows="8" readonly class="hidden" style="margin-top:8px"></textarea>
+        <textarea id="flow-json" aria-label="Node-RED-Flow als JSON zum Kopieren" rows="8" readonly class="hidden" style="margin-top:8px"></textarea>
         <ol class="howto">
           <li>Node-RED im Browser öffnen. Fehlt der MySQL-Knoten: Menü ☰ → <b>Palette verwalten</b> → <b>Installieren</b> →
             <code>node-red-node-mysql</code> suchen und installieren.</li>
@@ -445,7 +448,12 @@ async function api(path, body) {
   if (res.status === 403) throw new Error('Die Setup-Sitzung ist abgelaufen. Bitte das Setup-Programm neu starten.');
   return res;
 }
-function show(id, kind, text) { const el = $(id); el.className = `msg ${kind}`; el.textContent = text; }
+function show(id, kind, text) {
+  const el = $(id);
+  el.className = `msg ${kind}`;
+  el.setAttribute('role', kind === 'err' ? 'alert' : 'status'); // screen readers announce the result
+  el.textContent = text;
+}
 
 // ---- connection tests -------------------------------------------------------
 async function runTest(section) {

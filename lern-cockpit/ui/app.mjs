@@ -200,7 +200,7 @@ async function renderEditor(c, u, name) {
     <button id="edSave">Speichern (Strg+S)</button></div>
     <div class="editor"><div class="gutter" id="gutter"></div><div class="code-wrap">
     <pre class="code hl" id="hl" aria-hidden="true"></pre>
-    <textarea class="code" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
+    <textarea class="code" id="ed" aria-label="Übungsdatei bearbeiten" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
   const ed = $('ed');
   const gutter = $('gutter');
   const hl = $('hl');

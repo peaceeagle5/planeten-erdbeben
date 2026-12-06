@@ -24,11 +24,11 @@
     --bg: #fdf3c7; --card: #fef8dd; --nav: #faebb4; --text: #6b3a6e; --muted: #7a5a76; --line: #e2a12366;
     --heading: #6b3a6e; --heading-em: #800020; --eyebrow: #2f6b3f;
     --accent: #e2a123; --accent-strong: #c98a12; --accent-ink: #8a5d06; --accent-text: #800020; --accent-soft: #e2a1232b; --link: #800020;
-    --ok: #2f6b3f; --warn: #9a6a0b; --err: #800020;
+    --ok: #2f6b3f; --warn: #7f5608; --err: #800020;
     --ok-bg: #2f6b3f17; --warn-bg: #e2a12326; --err-bg: #80002012; --code: #f9e8ae; --input: #fef8dd;
     --selection: #e2a12355; --line-number: #a5859f;
     --glow-1: #e2a12312; --glow-2: #e2a12319;
-    --term-bg: #f9e8ae; --term-text: #4f2a52; --term-muted: #9a7d95; --term-line: #e2a12366;
+    --term-bg: #f9e8ae; --term-text: #4f2a52; --term-muted: #6e4f6a; --term-line: #e2a12366;
     --term-prompt: #800020; --term-cmd: #6b3a6e; --term-info: #2e7185;
     --ansi-30: #4f2a52; --ansi-31: #800020; --ansi-32: #2f6b3f; --ansi-33: #9a6a0b; --ansi-34: #2e7185; --ansi-35: #6b3a6e; --ansi-36: #2e7185; --ansi-37: #8a6a86;
     --ansi-90: #9a7d95; --ansi-91: #a3203f; --ansi-92: #3f8a52; --ansi-93: #b37f12; --ansi-94: #3a8aa1; --ansi-95: #8b4f8f; --ansi-96: #3a8aa1; --ansi-97: #4f2a52;
@@ -179,6 +179,9 @@
   .term-out { flex: 1; overflow-y: auto; padding: 8px 14px 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .term-line { display: flex; gap: 8px; padding: 2px 14px 10px; }
   .term-line .p { color: var(--term-prompt); white-space: nowrap; }
+  /* Visible keyboard focus (the input itself has outline: none) */
+  .term-line:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  .code-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
   .term-line input { flex: 1; background: transparent; border: 0; outline: none; color: var(--term-text); font: inherit; caret-color: var(--accent-strong); min-width: 0; }
   .term .cmd { color: var(--term-cmd); font-weight: 600; } .term .cmd .p { color: var(--term-prompt); }
   .term .info { color: var(--term-info); } .term .muted { color: var(--term-muted); }
