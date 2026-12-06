@@ -72,3 +72,22 @@ test('planet API: a far-away date answers within 3 s', async () => {
     child.kill('SIGKILL');
   }
 });
+
+// Security re-review M4: a broken request path ("//[x") made new URL throw and stopped the API.
+test('planet API: a broken request path gets 400 and the API keeps running', async () => {
+  const net = require('node:net');
+  const port = testPort(3);
+  const { child } = await startProgram('app.js', { PORT: String(port) }, /listening/);
+  try {
+    const first = await new Promise((resolve, reject) => {
+      const s = net.connect(port, '127.0.0.1', () => s.write('GET //[x HTTP/1.1\r\nHost: localhost\r\n\r\n'));
+      s.once('data', (d) => { resolve(String(d).split('\r\n')[0]); s.destroy(); });
+      s.once('error', reject);
+    });
+    assert.match(first, /400/);
+    const r = await fetch(`http://127.0.0.1:${port}/health`, { signal: AbortSignal.timeout(3000) });
+    assert.equal(r.status, 200);
+  } finally {
+    child.kill();
+  }
+});

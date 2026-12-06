@@ -390,7 +390,12 @@ $('preset-docker').addEventListener('click', async () => {
 
 // The database login is always needed (Node-RED writes into it), so only Node-RED/Grafana cards grey out.
 function syncCards() {
-  for (const s of ['nodered', 'grafana']) $(`card-${s}`).classList.toggle('disabled-card', !$(`step-${s}`).checked);
+  for (const s of ['nodered', 'grafana']) {
+    const on = $(`step-${s}`).checked;
+    $(`card-${s}`).classList.toggle('disabled-card', !on);
+    // switched off: not just faded out, also out of reach for Tab and screen readers
+    $(`card-${s}`).querySelector('.body').inert = !on;
+  }
 }
 document.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
   const input = $(b.dataset.eye);

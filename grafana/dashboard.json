@@ -436,7 +436,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -475,7 +475,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 20,
                 "align": "center",
@@ -513,7 +513,7 @@
                   "fixed": "Magnitude"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -552,7 +552,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#ff7383"
+                  "fixed": "red"
                 },
                 "size": 26,
                 "align": "center",
@@ -590,7 +590,7 @@
                   "fixed": "Depth km"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -629,7 +629,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 22,
                 "align": "center",
@@ -667,7 +667,7 @@
                   "fixed": "Moon phase °"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -706,7 +706,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 22,
                 "align": "center",
@@ -744,7 +744,7 @@
                   "fixed": "Time (UTC)"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 12,
                 "align": "center",
@@ -783,7 +783,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -821,7 +821,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -859,7 +859,7 @@
                   "fixed": "☉ Sun"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -898,7 +898,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -936,7 +936,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -974,7 +974,7 @@
                   "fixed": "☽ Moon"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1013,7 +1013,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1051,7 +1051,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1089,7 +1089,7 @@
                   "fixed": "☿ Mercury"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1128,7 +1128,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1166,7 +1166,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1204,7 +1204,7 @@
                   "fixed": "♀ Venus"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1243,7 +1243,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1281,7 +1281,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1319,7 +1319,7 @@
                   "fixed": "♂ Mars"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1358,7 +1358,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1396,7 +1396,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1434,7 +1434,7 @@
                   "fixed": "♃ Jupiter"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1473,7 +1473,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1511,7 +1511,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1549,7 +1549,7 @@
                   "fixed": "♄ Saturn"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1588,7 +1588,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1626,7 +1626,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1664,7 +1664,7 @@
                   "fixed": "♅ Uranus"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1703,7 +1703,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1741,7 +1741,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1779,7 +1779,7 @@
                   "fixed": "♆ Neptune"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1818,7 +1818,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",
@@ -1856,7 +1856,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 16,
                 "align": "center",
@@ -1894,7 +1894,7 @@
                   "fixed": "♇ Pluto"
                 },
                 "color": {
-                  "fixed": "#9fa7b3"
+                  "fixed": "text"
                 },
                 "size": 14,
                 "align": "center",
@@ -1933,7 +1933,7 @@
                   "fixed": ""
                 },
                 "color": {
-                  "fixed": "#e6e6e6"
+                  "fixed": "text"
                 },
                 "size": 18,
                 "align": "center",

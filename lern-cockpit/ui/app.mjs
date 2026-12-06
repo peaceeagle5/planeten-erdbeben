@@ -341,7 +341,7 @@ async function openProjectFile(target, anchor) {
     $('modalTitle').textContent = target;
     const name = target.split('/').at(-1);
     $('modalBody').innerHTML = target.endsWith('.md') ? `<div class="doc">${md(content, base)}</div>` : `<pre class="view">${highlight(content, langForFile(name))}</pre>`;
-    $('modal').classList.add('open');
+    openModal();
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
   } catch (err) {
     alert(err.message);
@@ -358,7 +358,7 @@ function unitLink(u, name, anchor) {
 }
 
 function followLink(target, anchor) {
-  $('modal').classList.remove('open');
+  closeModal({ restoreFocus: false }); // the link moves on to another page anyway
   if (target === 'lernen/README.md' || target === 'lernen') return go({ unit: null, tab: 'readme', anchor });
   if (target === 'lernen/spickzettel.md') return go({ unit: '@spick', tab: 'readme', anchor });
   const parts = target.split('/');
@@ -422,8 +422,20 @@ function checkUnit(dir) {
 // ---------------------------------------------------------------------------
 // Wiring
 // ---------------------------------------------------------------------------
-function closeModal() {
+let focusBeforeModal = null;
+/** Opens the file viewer as a real dialog: the page behind is inert, focus goes to "Schließen". */
+function openModal() {
+  focusBeforeModal = document.activeElement;
+  $('modal').classList.add('open');
+  document.querySelector('.app').inert = true;
+  $('modalClose').focus();
+}
+function closeModal({ restoreFocus = true } = {}) {
+  if (!$('modal').classList.contains('open')) return;
   $('modal').classList.remove('open');
+  document.querySelector('.app').inert = false;
+  if (restoreFocus) focusBeforeModal?.focus?.({ preventScroll: true });
+  focusBeforeModal = null;
 }
 
 function onDocumentClick(e) {

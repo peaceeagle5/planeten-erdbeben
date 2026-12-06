@@ -70,7 +70,8 @@ function canvasElements() {
   const box = (left, top, width, height) => ({ left, top, right: 100 - left - width, bottom: 100 - top - height });
   const rect = (name, text, place, opts = {}) => els.push({
     type: 'rectangle', name,
-    config: { text, color: { fixed: opts.color || '#e6e6e6' }, size: opts.size || 16, align: 'center', valign: 'middle' },
+    // 'text' and 'red' are Grafana theme colours: readable in dark and light mode
+    config: { text, color: { fixed: opts.color || 'text' }, size: opts.size || 16, align: 'center', valign: 'middle' },
     background: { color: { fixed: opts.bg || 'transparent' } },
     border: { color: { fixed: opts.border || 'transparent' }, width: opts.border ? 1 : 0, radius: 6 },
     constraint: scale, placement: place,
@@ -79,15 +80,15 @@ function canvasElements() {
   const fixed = (t) => ({ mode: 'fixed', fixed: t });
 
   // header row
-  rect('Title', field('selection'), box(1, 2, 20, 20), { size: 14, color: '#9fa7b3' });
+  rect('Title', field('selection'), box(1, 2, 20, 20), { size: 14, color: 'text' });
   rect('Place', field('place'), box(1, 14, 40, 18), { size: 20 });
-  rect('Magnitude label', fixed('Magnitude'), box(43, 2, 12, 12), { size: 12, color: '#9fa7b3' });
-  rect('Magnitude', field('magnitude'), box(43, 12, 12, 20), { size: 26, color: '#ff7383' });
-  rect('Depth label', fixed('Depth km'), box(56, 2, 12, 12), { size: 12, color: '#9fa7b3' });
+  rect('Magnitude label', fixed('Magnitude'), box(43, 2, 12, 12), { size: 12, color: 'text' });
+  rect('Magnitude', field('magnitude'), box(43, 12, 12, 20), { size: 26, color: 'red' });
+  rect('Depth label', fixed('Depth km'), box(56, 2, 12, 12), { size: 12, color: 'text' });
   rect('Depth', field('depth_km'), box(56, 12, 12, 20), { size: 22 });
-  rect('Moon phase label', fixed('Moon phase °'), box(69, 2, 12, 12), { size: 12, color: '#9fa7b3' });
+  rect('Moon phase label', fixed('Moon phase °'), box(69, 2, 12, 12), { size: 12, color: 'text' });
   rect('Moon phase', field('moon_phase_deg'), box(69, 12, 12, 20), { size: 22 });
-  rect('Time label', fixed('Time (UTC)'), box(82, 2, 17, 12), { size: 12, color: '#9fa7b3' });
+  rect('Time label', fixed('Time (UTC)'), box(82, 2, 17, 12), { size: 12, color: 'text' });
   rect('Time', field('time_utc'), box(82, 12, 17, 20), { size: 14 });
 
   // body cards: 2 rows x 5
@@ -99,7 +100,7 @@ function canvasElements() {
     const left = 1 + (i % 5) * 19.8;
     const top = i < 5 ? 38 : 69;
     rect(`${name} card`, fixed(''), box(left, top, 18.6, 28), { bg: 'rgba(128,128,128,0.08)', border: 'rgba(128,128,128,0.35)' });
-    rect(`${name} label`, fixed(`${symbol} ${name}`), box(left, top + 2, 18.6, 11), { size: 14, color: '#9fa7b3' });
+    rect(`${name} label`, fixed(`${symbol} ${name}`), box(left, top + 2, 18.6, 11), { size: 14, color: 'text' });
     rect(`${name} value`, field(name), box(left, top + 12, 18.6, 14), { size: 18 });
   });
   return els;

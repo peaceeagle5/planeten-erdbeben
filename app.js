@@ -43,8 +43,14 @@ function send(res, status, body) {
 }
 
 const server = http.createServer((req, res) => {
-  // Fixed base: a broken Host header must not crash the server (new URL would throw).
-  const url = new URL(req.url, 'http://localhost');
+  // Fixed base: a broken Host header must not crash the server. A broken path ("//[x") still makes
+  // new URL throw, so catch it: one bad request must never stop the whole API.
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    return send(res, 400, { error: 'Bad request path' });
+  }
 
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
 

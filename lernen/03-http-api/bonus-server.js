@@ -17,7 +17,14 @@ function send(res, status, data) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost'); // feste Basis: ein kaputter Host-Header darf den Server nicht abstürzen lassen
+  // Feste Basis: ein kaputter Host-Header darf den Server nicht abstürzen lassen.
+  // Ein kaputter Pfad ("//[x") lässt new URL trotzdem einen Fehler werfen: abfangen und mit 400 antworten.
+  let url;
+  try {
+    url = new URL(req.url, 'http://localhost');
+  } catch {
+    return send(res, 400, { error: 'Ungültiger Pfad' });
+  }
 
   if (url.pathname === '/foods') {
     // TODO 1: Wenn ?maxCalories=... angegeben ist, nur Lebensmittel mit weniger Kalorien zurückgeben
