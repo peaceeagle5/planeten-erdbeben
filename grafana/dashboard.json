@@ -29,6 +29,7 @@
         "query": "4.5,5,6,7",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "current": {
           "text": "4.5",
           "value": "4.5"
@@ -63,6 +64,7 @@
         "query": "Sun,Moon,Mercury,Venus,Mars,Jupiter,Saturn,Uranus,Neptune,Pluto",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "current": {
           "text": "Moon",
           "value": "Moon"
@@ -127,6 +129,7 @@
         "query": "1,2,4,8",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "current": {
           "text": "8",
           "value": "8"
@@ -160,6 +163,7 @@
         "label": "Correlation",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "hide": 0,
         "query": "Moon phase : moon-phase,Moon height above the quake region : moon-altitude,Moon distance : moon-distance",
         "current": {
@@ -191,6 +195,7 @@
         "query": "15,30,45,60",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "current": {
           "text": "30",
           "value": "30"
@@ -224,6 +229,7 @@
         "label": "Aftershocks",
         "multi": false,
         "includeAll": false,
+        "allowCustomValue": false,
         "hide": 0,
         "query": "Main shocks only : main,All quakes : keep",
         "current": {
@@ -1999,7 +2005,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT id AS event_id, time_utc AS time, latitude, longitude, magnitude, depth_km, place, moon_phase_deg\nFROM events\nWHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= $minmag"
+          "rawSql": "SELECT id AS event_id, time_utc AS time, latitude, longitude, magnitude, depth_km, place, moon_phase_deg\nFROM events\nWHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))"
         },
         {
           "refId": "B",
@@ -2250,7 +2256,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT p.name AS plate, COUNT(*) AS quakes\nFROM events e\nJOIN plates p IGNORE INDEX (sp_geom) ON ST_Contains(p.geom, POINT(e.longitude, e.latitude))\nWHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= $minmag\nGROUP BY p.code, p.name\nORDER BY quakes DESC\nLIMIT 15"
+          "rawSql": "SELECT p.name AS plate, COUNT(*) AS quakes\nFROM events e\nJOIN plates p IGNORE INDEX (sp_geom) ON ST_Contains(p.geom, POINT(e.longitude, e.latitude))\nWHERE e.kind = 'earthquake' AND $__timeFilter(e.time_utc) AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY p.code, p.name\nORDER BY quakes DESC\nLIMIT 15"
         }
       ],
       "description": "Number of quakes in the time range on each plate (the 15 plates with the most). Most quakes happen where plates meet, so plates with long, active boundaries lead.",
@@ -2326,7 +2332,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT ELT(bin + 1, 'New', 'Waxing crescent', 'First quarter', 'Waxing gibbous',\n                    'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent') AS phase,\n       quakes_pct, control_pct\nFROM (\n  SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,\n         100 * SUM(kind = 'earthquake') / SUM(SUM(kind = 'earthquake')) OVER () AS quakes_pct,\n         100 * SUM(kind = 'control')    / SUM(SUM(kind = 'control'))    OVER () AS control_pct\n  FROM events\n  WHERE sky_computed = 1 AND magnitude >= $minmag\n  GROUP BY bin\n) t\nORDER BY bin"
+          "rawSql": "SELECT ELT(bin + 1, 'New', 'Waxing crescent', 'First quarter', 'Waxing gibbous',\n                    'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent') AS phase,\n       quakes_pct, control_pct\nFROM (\n  SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,\n         100 * SUM(kind = 'earthquake') / SUM(SUM(kind = 'earthquake')) OVER () AS quakes_pct,\n         100 * SUM(kind = 'control')    / SUM(SUM(kind = 'control'))    OVER () AS control_pct\n  FROM events\n  WHERE sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\n  GROUP BY bin\n) t\nORDER BY bin"
         }
       ],
       "fieldConfig": {
@@ -2424,7 +2430,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT bp.zodiac_sign AS sign,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = '$body' AND e.magnitude >= $minmag\nGROUP BY bp.zodiac_sign\nORDER BY FIELD(sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',\n                     'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces')"
+          "rawSql": "SELECT bp.zodiac_sign AS sign,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = ${body:sqlstring} AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY bp.zodiac_sign\nORDER BY FIELD(sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',\n                     'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces')"
         }
       ],
       "fieldConfig": {
@@ -2522,7 +2528,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT IF(bp.above_horizon, 'Moon above horizon', 'Moon below horizon') AS moon,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = 'Moon' AND e.magnitude >= $minmag\nGROUP BY bp.above_horizon"
+          "rawSql": "SELECT IF(bp.above_horizon, 'Moon above horizon', 'Moon below horizon') AS moon,\n       100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,\n       100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct\nFROM body_positions bp\nJOIN events e ON e.id = bp.event_id\nWHERE bp.body = 'Moon' AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))\nGROUP BY bp.above_horizon"
         }
       ],
       "fieldConfig": {
@@ -2619,7 +2625,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT aspect, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n\nFROM (\n  SELECT CONCAT(a.body_a, ' ', a.aspect, ' ', a.body_b) AS aspect,\n         100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= $minmag) AS quakes_pct,\n         100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= $minmag) AS control_pct,\n         COUNT(*) AS n\n  FROM aspects a\n  JOIN events e ON e.id = a.event_id\n  WHERE e.magnitude >= $minmag AND a.orb_deg <= $orb\n  GROUP BY a.body_a, a.aspect, a.body_b\n  HAVING COUNT(*) >= 30\n) t\nORDER BY ABS(diff_pct) DESC\nLIMIT 20"
+          "rawSql": "SELECT aspect, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n\nFROM (\n  SELECT CONCAT(a.body_a, ' ', a.aspect, ' ', a.body_b) AS aspect,\n         100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS quakes_pct,\n         100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events\n             WHERE kind = 'control' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS control_pct,\n         COUNT(*) AS n\n  FROM aspects a\n  JOIN events e ON e.id = a.event_id\n  WHERE e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND a.orb_deg <= CAST(${orb:sqlstring} AS DECIMAL(4,2))\n  GROUP BY a.body_a, a.aspect, a.body_b\n  HAVING COUNT(*) >= 30\n) t\nORDER BY ABS(diff_pct) DESC\nLIMIT 20"
         }
       ],
       "description": "Share of events that had each aspect. Only aspects seen at least 30 times are listed. With many aspects, some differences are expected by chance.",
@@ -2750,7 +2756,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= $minmag AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND s.time_utc < e.time_utc))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
+          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND (s.time_utc < e.time_utc\n             OR (s.time_utc = e.time_utc AND s.source_id < e.source_id))))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
         }
       ],
       "fieldConfig": {
@@ -2895,7 +2901,7 @@
           "editorMode": "code",
           "rawQuery": true,
           "format": "table",
-          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= $minmag AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND s.time_utc < e.time_utc))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
+          "rawSql": "WITH quakes AS (\n  SELECT e.source_id\n  FROM events e\n  WHERE e.kind = 'earthquake' AND e.sky_computed = 1 AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2)) AND $__timeFilter(e.time_utc)\n    AND (${aftershocks:sqlstring} = 'keep' OR NOT EXISTS (\n      SELECT 1 FROM events s\n      WHERE s.kind = 'earthquake' AND s.id <> e.id\n        AND (s.magnitude > e.magnitude OR (s.magnitude = e.magnitude AND (s.time_utc < e.time_utc\n             OR (s.time_utc = e.time_utc AND s.source_id < e.source_id))))\n        AND s.time_utc BETWEEN e.time_utc - INTERVAL 3 DAY AND e.time_utc + INTERVAL 3 DAY\n        AND ST_Distance_Sphere(POINT(s.longitude, s.latitude), POINT(e.longitude, e.latitude)) <= 300000))\n),\nvals AS (\n  SELECT e.kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN e.moon_phase_deg\n           WHEN 'moon-altitude' THEN m.altitude_deg\n           ELSE m.distance_au\n         END AS v\n  FROM events e\n  JOIN quakes q ON q.source_id = IF(e.kind = 'earthquake', e.source_id, e.paired_with)\n  JOIN body_positions m ON m.event_id = e.id AND m.body = 'Moon'\n  WHERE e.sky_computed = 1\n),\nedges AS (\n  -- distance groups: the 5 fifths of the CONTROL events (how close the Moon is by chance)\n  SELECT MAX(CASE WHEN t = 1 THEN v END) AS e1, MAX(CASE WHEN t = 2 THEN v END) AS e2,\n         MAX(CASE WHEN t = 3 THEN v END) AS e3, MAX(CASE WHEN t = 4 THEN v END) AS e4\n  FROM (SELECT v, NTILE(5) OVER (ORDER BY v) AS t FROM vals WHERE kind = 'control' AND v IS NOT NULL) ctl\n),\nbinned AS (\n  SELECT kind,\n         CASE ${metric:sqlstring}\n           WHEN 'moon-phase' THEN LEAST(FLOOR(v / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(360 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           WHEN 'moon-altitude' THEN LEAST(FLOOR((v + 90) / CAST(${step:sqlstring} AS UNSIGNED)), CEIL(180 / CAST(${step:sqlstring} AS UNSIGNED)) - 1)\n           ELSE CASE WHEN v <= e1 THEN 0 WHEN v <= e2 THEN 1 WHEN v <= e3 THEN 2 WHEN v <= e4 THEN 3 ELSE 4 END\n         END AS bin\n  FROM vals CROSS JOIN edges\n  WHERE v IS NOT NULL\n),\ncounts AS (\n  SELECT bin, SUM(kind = 'earthquake') AS q, SUM(kind = 'control') AS c\n  FROM binned GROUP BY bin\n),\nshares AS (\n  SELECT bin, q, c, q / SUM(q) OVER () AS qs, c / SUM(c) OVER () AS cs,\n         (q + c) / (SUM(q) OVER () + SUM(c) OVER ()) AS pooled, SUM(q) OVER () AS nq, SUM(c) OVER () AS nc\n  FROM counts\n)\nSELECT CASE ${metric:sqlstring}\n         WHEN 'moon-phase' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED), '…', LEAST(360, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED)), '°')\n         WHEN 'moon-altitude' THEN CONCAT(bin * CAST(${step:sqlstring} AS UNSIGNED) - 90, '…', LEAST(90, (bin + 1) * CAST(${step:sqlstring} AS UNSIGNED) - 90), '°')\n         ELSE ELT(bin + 1, 'nearest 20 %', '20–40 %', '40–60 %', '60–80 %', 'farthest 20 %')\n       END AS bin,\n       100 * qs AS quakes_pct,\n       100 * cs AS control_pct,\n       100 * (qs / cs - 1) AS diff_pct,\n       q AS quakes,\n       (qs - cs) / SQRT(pooled * (1 - pooled) * (1 / nq + 1 / nc)) AS z\nFROM shares\nORDER BY shares.bin"
         }
       ],
       "description": "Is a Moon position more common at earthquakes than at control events (same place, random time)? \"Difference\" = how many % more or fewer quakes than chance. z = distance from chance: |z| ≥ 2 happens by chance in 1 of 20 bins, |z| ≥ 3 in 1 of 370, so with many bins a single |z| of 2 means little. Choose a time range to find an effect, then check it in another. Aftershocks: \"Main shocks only\" drops a quake if a stronger one was within 3 days and 300 km. Only the Moon: the controls lie in the 2 years before each quake, a fair baseline only for things that repeat often in that time. Full analysis with p-values and a search over everything: npm run korrelation.",

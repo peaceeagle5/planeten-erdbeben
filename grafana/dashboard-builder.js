@@ -110,6 +110,7 @@ function canvasElements() {
 // ---------------------------------------------------------------------------
 const custom = (name, label, values, current, description) => ({
   type: 'custom', name, label, description, query: values.join(','), multi: false, includeAll: false,
+  allowCustomValue: false, // only values from the list – a crafted link must not put its own text into the SQL
   current: { text: current, value: current },
   options: values.map((v) => ({ text: v, value: v, selected: v === current })),
 });
@@ -160,13 +161,13 @@ const dashboard = {
     custom('minmag', 'Min. magnitude', ['4.5', '5', '6', '7'], '4.5'),
     custom('body', 'Body', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], 'Moon'),
     custom('orb', 'Aspect orb °', ['1', '2', '4', '8'], '8'),
-    { type: 'custom', name: 'metric', label: 'Correlation', multi: false, includeAll: false, hide: 0,
+    { type: 'custom', name: 'metric', label: 'Correlation', multi: false, includeAll: false, allowCustomValue: false, hide: 0,
       query: 'Moon phase : moon-phase,Moon height above the quake region : moon-altitude,Moon distance : moon-distance',
       current: { text: 'Moon phase', value: 'moon-phase' },
       options: [['Moon phase', 'moon-phase'], ['Moon height above the quake region', 'moon-altitude'], ['Moon distance', 'moon-distance']]
         .map(([text, value]) => ({ text, value, selected: value === 'moon-phase' })) },
     custom('step', 'Step °', ['15', '30', '45', '60'], '30'),
-    { type: 'custom', name: 'aftershocks', label: 'Aftershocks', multi: false, includeAll: false, hide: 0,
+    { type: 'custom', name: 'aftershocks', label: 'Aftershocks', multi: false, includeAll: false, allowCustomValue: false, hide: 0,
       query: 'Main shocks only : main,All quakes : keep', current: { text: 'Main shocks only', value: 'main' },
       options: [{ text: 'Main shocks only', value: 'main', selected: true }, { text: 'All quakes', value: 'keep', selected: false }] },
     // hidden; set by the map's data link. Empty = latest quake (queries 6 and 10)
