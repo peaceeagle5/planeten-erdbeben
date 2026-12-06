@@ -712,8 +712,11 @@ async function refreshStatus(c) {
     }
   } catch { /* ignore */ }
 }
-const thisYear = new Date().getFullYear();
-for (let y = thisYear; y >= 1990; y--) // the running year too: fills the gap up to today $('bf-year').add(new Option(y, y));
+// The running year too (fills the gap up to today). UTC like the server check in lib/nodered.js.
+const thisYear = new Date().getUTCFullYear();
+for (let y = thisYear; y >= 1990; y--) {
+  $('bf-year').add(new Option(y, y));
+}
 $('backfill').addEventListener('click', async () => {
   const c = config();
   $('backfill').disabled = true;

@@ -43,8 +43,9 @@ const QUAKE_COLOR = ROSE;
 const CONTROL_COLOR = SEA;
 const PLATE_COLOR = SEA;
 
-// The database stores English names (zodiac_sign, body, aspect). Grafana shows them in German via
-// value mappings, so the SQL in queries.sql stays as it is.
+// The database stores English names (zodiac_sign, body, aspect). Where a query returns those columns,
+// Grafana shows them in German via value mappings; queries that only build labels (moon phase, horizon,
+// zodiac sign in query 3, selection) return German text directly.
 const DE = {
   Aries: 'Widder', Taurus: 'Stier', Gemini: 'Zwillinge', Cancer: 'Krebs', Leo: 'Löwe', Virgo: 'Jungfrau',
   Libra: 'Waage', Scorpio: 'Skorpion', Sagittarius: 'Schütze', Capricorn: 'Steinbock', Aquarius: 'Wassermann', Pisces: 'Fische',
@@ -223,8 +224,7 @@ const dashboard = {
       id: 2, type: 'canvas', title: 'Himmel beim gewählten Erdbeben (sonst beim neuesten)', gridPos: { x: 0, y: 4, w: 24, h: 10 }, datasource: DS, targets: [target(Q[6])],
       description: 'Tierkreis-Stellung jedes Himmelskörpers, als das gewählte Beben passierte. Ein Beben auf der Karte anklicken, um es zu wählen; ' +
         '„Neuestes Beben“ (oben rechts) springt zurück zum jüngsten. R = rückläufig.',
-      fieldConfig: { defaults: { mappings: signTextMappings,
-      noValue: NO_DATA }, overrides: [] },
+      fieldConfig: { defaults: { mappings: signTextMappings, noValue: NO_DATA }, overrides: [] },
       options: { inlineEditing: true, showAdvancedTypes: true, panZoom: false, infinitePan: false, root: {
         type: 'frame', name: 'Element root', elements: canvasElements(),
         background: { color: { fixed: 'transparent' } }, border: { color: { fixed: 'dark-green' } },
