@@ -5,10 +5,18 @@ const { computeSky } = require('./src/planets');
 
 const PORT = Number(process.env.PORT) || 3001;
 
+const DECIMAL_RE = /^[+-]?\d+(\.\d+)?$/; // plain decimal numbers only: no "0x10", no "1e3", no blanks
+// ISO 8601 date, optionally with time and zone: 2026-11-19, 2026-11-19T18:00, 2026-11-19T18:00:00.000Z, ...+01:00
+const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+// The astronomy search loops get very slow far from today (year 5000 takes minutes), so stay in this range.
+const MIN_YEAR = 1600;
+const MAX_YEAR = 2500;
+
 function parseNumber(value, name, min, max) {
-  if (value === null || value === '') throw new Error(`Missing parameter: ${name}`);
-  const n = Number(value);
-  if (!Number.isFinite(n) || n < min || n > max) {
+  const text = value === null ? '' : value.trim();
+  if (text === '') throw new Error(`Missing parameter: ${name}`);
+  const n = Number(text);
+  if (!DECIMAL_RE.test(text) || n < min || n > max) {
     throw new Error(`Invalid ${name}: must be a number between ${min} and ${max}`);
   }
   return n;
@@ -16,8 +24,13 @@ function parseNumber(value, name, min, max) {
 
 function parseDate(value) {
   if (!value) return new Date(); // default: now
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) throw new Error('Invalid date: use ISO 8601, e.g. 2026-11-19T18:00:00Z');
+  const m = ISO_RE.exec(value.trim());
+  const d = m && new Date(value.trim());
+  const [year, month, day] = m ? m.slice(1, 4).map(Number) : [];
+  // new Date() quietly turns 2026-02-30 into March 2: check that the calendar day really exists
+  const realDay = m && new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day && month >= 1 && month <= 12;
+  if (!d || Number.isNaN(d.getTime()) || !realDay) throw new Error('Invalid date: use ISO 8601, e.g. 2026-11-19T18:00:00Z');
+  if (year < MIN_YEAR || year > MAX_YEAR) throw new Error(`Invalid date: the year must be between ${MIN_YEAR} and ${MAX_YEAR}`);
   return d;
 }
 

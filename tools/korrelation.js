@@ -23,20 +23,23 @@ const NAMEN = {
 };
 const BEREICH = { 'nearest 20 %': 'nächste 20 %', 'farthest 20 %': 'fernste 20 %' };
 
+const VALUE_OPTIONS = ['metrik', 'koerper', 'schritt', 'minmag', 'praefix'];
+
 function args(argv) {
   const o = { metrik: 'moon-phase', koerper: 'Moon', schritt: 30, minmag: 0, praefix: '', suche: false, nachbeben: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--suche') o.suche = true;
     else if (a === '--mit-nachbeben') o.nachbeben = true;
-    else if (a.startsWith('--')) o[a.slice(2)] = argv[++i];
+    else if (VALUE_OPTIONS.includes(a.slice(2))) o[a.slice(2)] = argv[++i];
+    else throw new Error(`Unbekannte Option "${a}". Möglich: --${VALUE_OPTIONS.join(' <Wert>, --')} <Wert>, --suche, --mit-nachbeben`);
   }
   o.schritt = Number(o.schritt);
   const mag = String(o.minmag).trim().replace(',', '.'); // deutsches Komma erlauben: 4,5
   o.minmag = mag === '' ? NaN : Number(mag);
   if (!c.METRICS[o.metrik]) throw new Error(`Unbekannte Metrik "${o.metrik}". Möglich: ${Object.keys(c.METRICS).join(', ')}`);
   if (!c.BODIES.includes(o.koerper)) throw new Error(`Unbekannter Körper "${o.koerper}". Möglich: ${c.BODIES.join(', ')}`);
-  if (!(o.schritt > 0 && o.schritt <= 180)) throw new Error('--schritt muss zwischen 1 und 180 liegen.');
+  if (!(o.schritt >= 1 && o.schritt <= 180)) throw new Error('--schritt muss zwischen 1 und 180 liegen.');
   if (!(Number.isFinite(o.minmag) && o.minmag >= 0 && o.minmag <= 10)) throw new Error('--minmag muss eine Zahl zwischen 0 und 10 sein, z. B. 4.5 oder 4,5.');
   return o;
 }
