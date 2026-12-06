@@ -26,19 +26,21 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 
 - Design polish (morning round, items 13, 15, 17–25, 27): wizard password button is reachable and named, with a 44 px target; clearer German texts; the cockpit shows the selected state by more than colour, the terminal height works with arrow keys, there's a loading state and a themed error screen with a next step, a real dialog replaces alert()/confirm(), and body text is easier to read; Grafana's pipeline description is corrected and the long titles are shorter. Click-tested in headless Chrome.
 
-## Your decisions (not changed)
-1. **HIGH:** a Node-RED on the Pi without a login lets anyone on the class network run commands. Protect it with `adminAuth`? Should the wizard warn?
-2. Grafana uses a database user that can write. Switch it to a read-only user? The teacher's admin password goes over plain HTTP: use a token instead?
-3. Live data is M4.5+, backfill defaults to M5+ (with a time gap), so the halves of the cross-check differ. Pick one threshold?
-4. Data source and dashboard ids per Grafana login or name can overwrite each other (Müller/Muller, non-Latin names → `pe-user`). Change them to use the table prefix? That needs a migration on the Pi.
-5. Non-Latin names get an empty prefix, which silently means the shared tables (acceptance test still marked todo).
-6. The backfill can't load the current year. The dashboard is in English. `npm run node-red` doesn't work (remove it?). The proxy scripts run `npm` as admin.
-7. The planet API reads `date=2026-12-06T12:00` (no time zone) as the server's local time, but `date=2026-12-06` as UTC. Always use UTC?
-8. The cockpit editor catches Tab (Shift+Tab gets out). Add Esc-then-Tab as a way out?
-9. The planet API listens on all interfaces (now written in the README). Bind it to 127.0.0.1? That would break the Docker exercise in unit 12.
-10. The lesson is in German, and its exercises are Python, while the `lernen/` course is JavaScript. Keep Python, or switch the exercises to JS (the teacher described the Makefile change)?
+## Your decisions (answered 2026-12-06)
+1. Node-RED on the Pi without a login: **open**, Pascal checks with the teacher.
+2. Grafana DB user: **keep** read and write.
+3. Backfill: **done**, M4.5+ for all, like the live feed (about 8500 quakes per year, ~30 min on the Pi).
+4. Umlauts in ids: **done**, Müller → mueller (Müller and Muller no longer collide; Müller and Mueller share one). Existing umlaut users get a new dashboard id after rerunning the wizard.
+5. Empty prefix for non-Latin names: explained; suggested fix is that the wizard asks for a Latin spelling. **Waiting for Pascal's ok.**
+6. **Done:** backfill for the running year (2026), dashboard in German, `npm run node-red` removed. Proxy scripts keep admin rights (needed).
+7. **Done:** a time without a zone counts as UTC.
+8. **Done:** cockpit editor keeps Tab for indenting; Esc then Tab leaves it, with a visible hint and the reason (WCAG 2.1.2).
+9. Planet API on all interfaces: **kept**.
+10. Lesson in Python, course in JS: **kept** as is.
+- Design 11/14 (German dashboard and "no data" text), 16 (Sunny Side Up colours in Grafana), 26 (wizard in Sunny Side Up with a light/dark switch): **done**, checked in light and dark.
+- Terminal colours: **done**, all ≥ 4.5:1.
 
 ## Still open (not done)
-- The local Node-RED still runs the old flow: rerun the wizard to apply the compute-sky fix. I didn't redeploy it at night.
-- Design items that wait on decisions: 11 (dashboard language), 14 ("no data" text, same language question), 16 (Grafana colour scheme), 26 (one design system for wizard and cockpit?). Some terminal colours in light mode are still below 4.5:1.
-- Note: one test run started the setup wizard without `SETUP_NO_BROWSER`, so a stale browser tab may be open on the Mac.
+- Decisions 1 and 5 (see above).
+- The local Node-RED now runs the fixed flow (wizard rerun on local Docker, shared tables, 2313 quakes). My first rerun accidentally used the name-based prefix and created empty `pascal_events`, `pascal_body_positions`, `pascal_aspects` (26 test events). They are unused; delete them? (needs Pascal's ok)
+- The Pi still runs the old flow and dashboard until the wizard is rerun there.
