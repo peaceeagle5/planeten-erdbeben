@@ -24,6 +24,8 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 - Lesson: `learn/lessons/01-defensiv-programmieren.md` with 3 Python exercises (a crash from one request, strict input checks, "marked done although the write failed"). Solutions pass `make learn-check` (27 tests). The Makefile uses the project's `.venv` (has pytest), and CI now installs pytest. Before this, CI's `learn-check` only passed because `learn/exercises/` was empty.
 - `korrelation --minmag` takes plain decimals only (`0x5` and `1e0` were read as numbers).
 
+- Design polish (morning round, items 13, 15, 17–25, 27): wizard password button is reachable and named, with a 44 px target; clearer German texts; the cockpit shows the selected state by more than colour, the terminal height works with arrow keys, there's a loading state and a themed error screen with a next step, a real dialog replaces alert()/confirm(), and body text is easier to read; Grafana's pipeline description is corrected and the long titles are shorter. Click-tested in headless Chrome.
+
 ## Your decisions (not changed)
 1. **HIGH:** a Node-RED on the Pi without a login lets anyone on the class network run commands. Protect it with `adminAuth`? Should the wizard warn?
 2. Grafana uses a database user that can write. Switch it to a read-only user? The teacher's admin password goes over plain HTTP: use a token instead?
@@ -38,5 +40,5 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 
 ## Still open (not done)
 - The local Node-RED still runs the old flow: rerun the wizard to apply the compute-sky fix. I didn't redeploy it at night.
-- Small design polish: the neutral cockpit badge is 4.48:1, and some terminal colours in light mode are below 4.5:1.
+- Design items that wait on decisions: 11 (dashboard language), 14 ("no data" text, same language question), 16 (Grafana colour scheme), 26 (one design system for wizard and cockpit?). Some terminal colours in light mode are still below 4.5:1.
 - Note: one test run started the setup wizard without `SETUP_NO_BROWSER`, so a stale browser tab may be open on the Mac.
