@@ -189,3 +189,58 @@ Legend: **Bug** = something is broken or fails WCAG AA for real use. **Polish** 
 
 1 → 2 → 3 → 4 (fixes for real users) → 5–9 (accessibility) → 10/11 (Grafana, after Pascal decides on the
 language) → polish when there's time. After 1–4, re-run this review with screenshots at 375 px and 1280 px.
+
+---
+
+## Re-review – 2026-12-06 (fixes `0ade475..HEAD`)
+
+Reviewer: designer agent (Mode 2), fresh run. No product code was changed.
+
+**Verdict: APPROVED** – all ten bugs are fixed and checked in a browser. Three small follow-ups are
+listed below as polish; none of them blocks pupils.
+
+### How this was checked
+
+- Read `git diff 0ade475..HEAD -- setup-wizard/ui.html lern-cockpit/ grafana/dashboard-builder.js`.
+- Ran both servers locally (`SETUP_NO_BROWSER=1`, `LERN_NO_BROWSER=1`, 127.0.0.1 only, no school Pi
+  contacted) and drove headless Chrome over the DevTools protocol: screenshots plus measured element
+  boxes, focus and `inert` state.
+- Recomputed every contrast ratio from the new CSS values (alpha colours blended onto their background).
+- Grafana was not started in this run. Item 10 is judged from the code plus the coder's light-theme
+  screenshot taken just before commit `9b04231`.
+
+### Status per item
+
+| # | Item | Status | Evidence |
+|---|------|--------|----------|
+| 1 | Cockpit at 375 px / short window | **fixed** | 375×812: content area 487 px, terminal 292 px, page scrolls (1127 px). Editor tab fully usable. 1280×560: content 336 px, terminal 202 px, page scrolls to 737 px. 1280×800 unchanged (fixed grid). No jump to the terminal on load. |
+| 2 | Wizard stalls on "bitte warten" | **fixed** | Faked `/api/install`: HTTP 500 shows the server's `error` text; a non-JSON line goes to the log (no "Unexpected token"); a cut-off stream shows "Die Einrichtung wurde unterbrochen … nochmal „Alles einrichten“". The running step turns ✗, the button comes back on. |
+| 3 | Node-RED dropdown at 375 px | **fixed** | Select is 37–338 px inside a 16–359 px card, page width stays 375. The long option is cut with "…", which is fine. |
+| 4 | Contrast | **fixed** | Wizard light: warn 4.90:1, ok 5.70:1. Wizard dark: button text `#0b1020` on `#5c7cfa` 5.16:1. Cockpit light: "partly" badge 4.97:1, terminal muted 5.75:1. Field edges: 3.02:1 light, 3.20:1 dark. |
+| 5 | Wizard messages announced | **fixed** | `show()` sets `role="alert"` for errors and `role="status"` otherwise (checked: install error → `role=alert`). |
+| 6 | Labels on 3 text areas | **fixed** | `aria-label` on `#sql-input`, `#flow-json`, editor `#ed`. |
+| 7 | Visible focus in editor + terminal | **fixed** (polish open) | `:focus-within` ring on `.code-wrap` and `.term-line`, seen in screenshots in both themes. See P1 and P2. |
+| 8 | File viewer as real dialog | **fixed** | `role="dialog"`, `aria-modal`, `aria-labelledby`. On open: focus on "Schließen", `.app` is `inert` (terminal unreachable). Esc and "Schließen" both close, remove `inert`, and put focus back on the link that opened it. |
+| 9 | Switched-off wizard cards | **fixed** | Unticking Node-RED sets `.body.inert = true`; its fields can no longer take focus. Ticking again restores it. |
+| 10 | Grafana sky panel colours | **fixed** | Fixed hex colours replaced with theme names `'text'` and `'red'`. Coder's light-theme screenshot shows dark text on white and a readable red magnitude. Labels now use the same colour as values; size still separates them. |
+
+### Polish still open (from this re-review)
+
+- **P1 – Light-mode focus ring is faint.** The cockpit ring uses `--accent #e2a123`: 1.84:1 on the
+  editor/terminal parchment, 2.10:1 on cards (WCAG asks 3:1 for focus indicators). It is visible but weak.
+  Fix: use `--accent-ink` for the ring (light `#8a5d06` = 5.39:1, dark `#f0b94a`), and add the global
+  `:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }` from the first review,
+  which is still missing.
+- **P2 – Tab is still caught in the editor.** Shift+Tab works, but there is no Esc-then-Tab way out and
+  no hint. Fix: after Esc, let the next Tab move focus; mention it in the editor-bar tooltip.
+- **P3 – Live regions only exist after the first message.** `role` is set in `show()` at the same moment
+  as the text, so some screen readers skip the very first `status` message. `#steps` still has no live
+  region. Fix: put `role="status"` on every `.msg` and on `#steps` in the HTML; keep switching to `alert`
+  for errors.
+- **Minor numbers:** cockpit neutral badge "–" is still 4.48:1 (use `#6e4f6a` for badges, as suggested
+  before). Terminal ANSI colours from test output in light mode: grey `--ansi-90` 2.99:1, bright yellow
+  `--ansi-93` 2.88:1, yellow `--ansi-33` 3.87:1 (Node's test reporter uses grey for durations and yellow
+  for skipped tests). Fix: `--ansi-90: #6e4f6a`, `--ansi-33/93: #7f5608`. Dark wizard field edge on the
+  card colour is 2.86:1 (3.20:1 against the field fill), which is acceptable.
+
+Findings 11–27 from the first review were out of scope for this pass and stay as they were.

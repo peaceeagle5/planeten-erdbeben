@@ -148,7 +148,7 @@
         </div>
       </details>
       <div class="row"><button data-test="db">Verbindung testen</button></div>
-      <div class="msg" id="msg-db"></div>
+      <div class="msg" role="status" id="msg-db"></div>
 
       <div id="tables-box" class="hidden">
         <h3 class="sub" id="tables-title">Deine Tabellen</h3>
@@ -174,7 +174,7 @@
           <button type="button" id="sql-run">Ausführen</button>
           <button type="button" id="tables-check">Tabellen prüfen</button>
         </div>
-        <div class="msg" id="msg-sql" style="white-space:pre-wrap"></div>
+        <div class="msg" role="status" id="msg-sql" style="white-space:pre-wrap"></div>
         <ul class="checklist" id="check-result"></ul>
       </div>
     </div>
@@ -209,11 +209,11 @@
           <label class="f">bis Port<input type="number" id="scan-to" value="1999"></label>
           <button type="button" id="scan" style="align-self:flex-end">Suchen</button>
         </div>
-        <div class="msg" id="msg-scan"></div>
+        <div class="msg" role="status" id="msg-scan"></div>
         <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th></th></tr></thead><tbody></tbody></table>
       </details>
       <div class="row"><button data-test="nodered">Verbindung testen</button></div>
-      <div class="msg" id="msg-nodered"></div>
+      <div class="msg" role="status" id="msg-nodered"></div>
       <label class="toggle hidden" id="overwrite-wrap" style="margin-top:8px"><input type="checkbox" id="nodered-overwrite">
         <span>Trotzdem überschreiben: das ist wirklich mein Node-RED</span></label>
       </div>
@@ -226,7 +226,7 @@
           <button type="button" id="flow-copy" disabled>Kopieren</button>
           <button type="button" id="flow-download" disabled>Herunterladen</button>
         </div>
-        <div class="msg" id="msg-flow"></div>
+        <div class="msg" role="status" id="msg-flow"></div>
         <textarea id="flow-json" aria-label="Node-RED-Flow als JSON zum Kopieren" rows="8" readonly class="hidden" style="margin-top:8px"></textarea>
         <ol class="howto">
           <li>Node-RED im Browser öffnen. Fehlt der MySQL-Knoten: Menü ☰ → <b>Palette verwalten</b> → <b>Installieren</b> →
@@ -260,7 +260,7 @@
         <label class="f">Grafana-Passwort<span class="pw"><input type="password" id="grafana-password" autocomplete="off"><button type="button" class="eye" data-eye="grafana-password" title="Passwort anzeigen">👁</button></span></label>
       </div>
       <div class="row"><button data-test="grafana">Verbindung testen</button></div>
-      <div class="msg" id="msg-grafana"></div>
+      <div class="msg" role="status" id="msg-grafana"></div>
       <div class="grid hidden" id="ds-wrap" style="margin-top:10px">
         <label class="f">Datenquelle für dein Dashboard<select id="grafana-ds"></select></label>
       </div>
@@ -272,8 +272,8 @@
     <h2><span class="num">4</span> Einrichten</h2>
     <p class="hint">Testet alle Verbindungen und richtet danach alles ein. Kann gefahrlos mehrmals ausgeführt werden.</p>
     <div class="row"><button class="primary" id="install">Alles einrichten</button></div>
-    <ul class="steps hidden" id="steps"></ul>
-    <div class="msg" id="msg-install"></div>
+    <ul class="steps hidden" id="steps" role="status" aria-label="Fortschritt der Einrichtung"></ul>
+    <div class="msg" role="status" id="msg-install"></div>
     <details class="hidden" id="log-wrap"><summary>Details</summary><pre class="log" id="log"></pre></details>
   </section>
 
@@ -290,7 +290,7 @@
       <label class="f">Mindest-Magnitude<select id="bf-mag"><option>4.5</option><option selected>5</option><option>6</option></select></label>
       <button id="backfill" style="align-self:flex-end">Erdbeben laden</button>
     </div>
-    <div class="msg" id="msg-backfill"></div>
+    <div class="msg" role="status" id="msg-backfill"></div>
   </section>
 
   <footer><button id="quit">Setup beenden</button></footer>

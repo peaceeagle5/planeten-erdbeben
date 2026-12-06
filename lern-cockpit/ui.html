@@ -180,8 +180,9 @@
   .term-line { display: flex; gap: 8px; padding: 2px 14px 10px; }
   .term-line .p { color: var(--term-prompt); white-space: nowrap; }
   /* Visible keyboard focus (the input itself has outline: none) */
-  .term-line:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
-  .code-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+  .term-line:focus-within { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+  .code-wrap:focus-within { outline: 2px solid var(--accent-ink); outline-offset: -2px; z-index: 1; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
   .term-line input { flex: 1; background: transparent; border: 0; outline: none; color: var(--term-text); font: inherit; caret-color: var(--accent-strong); min-width: 0; }
   .term .cmd { color: var(--term-cmd); font-weight: 600; } .term .cmd .p { color: var(--term-prompt); }
   .term .info { color: var(--term-info); } .term .muted { color: var(--term-muted); }
