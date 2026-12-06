@@ -79,7 +79,7 @@
     "id": "peb_backfill",
     "type": "inject",
     "z": "peb_tab",
-    "name": "Backfill 2025 M5+",
+    "name": "Backfill 2025 M4.5+",
     "x": 140,
     "y": 160,
     "wires": [
@@ -101,7 +101,7 @@
     "once": false,
     "onceDelay": 0.1,
     "topic": "",
-    "payload": "{\"start\":\"2025-01-01\",\"end\":\"2026-01-01\",\"minmag\":5}",
+    "payload": "{\"start\":\"2025-01-01\",\"end\":\"2026-01-01\",\"minmag\":4.5}",
     "payloadType": "json"
   },
   {
@@ -116,7 +116,7 @@
         "peb_usgs_query"
       ]
     ],
-    "func": "// Builds a USGS catalog query from the inject payload {start, end, minmag}.\n// USGS returns at most 20000 events per request - keep the range small enough (e.g. 1 year at M5+).\nconst { start, end, minmag } = msg.payload;\nmsg.url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake' +\n  `&orderby=time-asc&starttime=${encodeURIComponent(start)}&endtime=${encodeURIComponent(end)}` +\n  `&minmagnitude=${encodeURIComponent(minmag)}`;\ndelete msg.payload;\nreturn msg;\n",
+    "func": "// Builds a USGS catalog query from the inject payload {start, end, minmag}.\n// USGS returns at most 20000 events per request - keep the range small enough (1 year at M4.5+ is about 8500 quakes).\nconst { start, end, minmag } = msg.payload;\nmsg.url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventtype=earthquake' +\n  `&orderby=time-asc&starttime=${encodeURIComponent(start)}&endtime=${encodeURIComponent(end)}` +\n  `&minmagnitude=${encodeURIComponent(minmag)}`;\ndelete msg.payload;\nreturn msg;\n",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,

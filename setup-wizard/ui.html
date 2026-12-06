@@ -287,11 +287,12 @@
     <div class="links" id="links"></div>
     <div class="stats" id="stats"></div>
     <h3 class="sub">Ältere Erdbeben laden (Backfill)</h3>
-    <p class="hint">Für aussagekräftige Vergleiche braucht es viele Beben. Ein Jahr mit Magnitude ≥ 5 sind etwa 1500 Beben;
-      Node-RED berechnet danach in wenigen Minuten alle Positionen. Jahre nacheinander laden.</p>
+    <p class="hint">Für aussagekräftige Vergleiche braucht es viele Beben. Ein Jahr mit Magnitude ≥ 4,5 sind etwa 8500 Beben
+      (wie bei den Live-Daten, die auch ab 4,5 kommen). Node-RED braucht dafür etwa eine halbe Stunde. Jahre nacheinander laden;
+      das laufende Jahr füllt die Lücke bis heute.</p>
     <div class="row">
       <label class="f">Jahr<select id="bf-year"></select></label>
-      <label class="f">Mindest-Magnitude<select id="bf-mag"><option>4.5</option><option selected>5</option><option>6</option></select></label>
+      <label class="f">Mindest-Magnitude<select id="bf-mag"><option selected>4.5</option><option>5</option><option>6</option></select></label>
       <button id="backfill" class="end">Erdbeben laden</button>
     </div>
     <div class="msg" role="status" id="msg-backfill"></div>
@@ -650,7 +651,7 @@ function showDone(c, result) {
   $('backfill').disabled = !c.steps.nodered;
   if (!c.steps.nodered) {
     show('msg-backfill', 'info', $('nodered-mode').value === 'export'
-      ? 'Du hast den Flow selbst importiert: Im Node-RED-Editor auf den Knopf links am Node „Backfill 2025 M5+“ klicken (Jahr per Doppelklick ändern).'
+      ? 'Du hast den Flow selbst importiert: Im Node-RED-Editor auf den Knopf links am Node „Backfill 2025 M4.5+“ klicken (Jahr per Doppelklick ändern).'
       : 'Backfill braucht den Node-RED-Teil.');
   }
   clearInterval(statusTimer);
@@ -670,7 +671,7 @@ async function refreshStatus(c) {
   } catch { /* ignore */ }
 }
 const thisYear = new Date().getFullYear();
-for (let y = thisYear - 1; y >= 1990; y--) $('bf-year').add(new Option(y, y));
+for (let y = thisYear; y >= 1990; y--) // the running year too: fills the gap up to today $('bf-year').add(new Option(y, y));
 $('backfill').addEventListener('click', async () => {
   const c = config();
   $('backfill').disabled = true;

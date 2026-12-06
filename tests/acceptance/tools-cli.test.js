@@ -91,3 +91,18 @@ test('planet API: a broken request path gets 400 and the API keeps running', asy
     child.kill();
   }
 });
+
+// Pascal, 2026-12-06: a time without a zone is UTC, on every machine.
+test('planet API: a time without a zone counts as UTC', async () => {
+  const port = testPort(4);
+  const { child } = await startProgram('app.js', { PORT: String(port), TZ: 'Europe/Berlin' }, /listening/);
+  try {
+    const sky = async (d) => (await (await fetch(`http://127.0.0.1:${port}/api/sky?lat=52.5&lon=13.4&date=${d}`)).json());
+    const local = await sky('2026-06-01T12:00');
+    const utc = await sky('2026-06-01T12:00:00Z');
+    assert.equal(utc.time, "2026-06-01T12:00:00.000Z");
+    assert.equal(local.time, utc.time);
+  } finally {
+    child.kill();
+  }
+});

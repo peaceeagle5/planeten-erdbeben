@@ -111,13 +111,20 @@ class NodeRed {
 
   /** Clicks the backfill inject node with a custom year range. */
   async injectBackfill(year, minmag) {
+    const y = Number(year);
+    const m = Number(minmag);
+    if (!Number.isInteger(y) || y < FIRST_BACKFILL_YEAR || y > new Date().getUTCFullYear()) throw new Error(`Jahr ${year} geht nicht (${FIRST_BACKFILL_YEAR} bis heute).`);
+    if (!BACKFILL_MAGS.includes(m)) throw new Error(`Magnitude ${minmag} geht nicht (${BACKFILL_MAGS.join(', ')}).`);
     await this.login();
-    const payload = JSON.stringify({ start: `${year}-01-01`, end: `${Number(year) + 1}-01-01`, minmag: Number(minmag) });
+    const payload = JSON.stringify({ start: `${y}-01-01`, end: `${y + 1}-01-01`, minmag: m });
     await this.request('POST', `/inject/${BACKFILL_NODE_ID}`, {
       __user_inject_props__: [{ p: 'payload', v: payload, vt: 'json' }],
     });
   }
 }
+
+const FIRST_BACKFILL_YEAR = 1990;
+const BACKFILL_MAGS = [4.5, 5, 6];
 
 const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 

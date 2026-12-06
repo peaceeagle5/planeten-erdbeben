@@ -24,8 +24,11 @@ function parseNumber(value, name, min, max) {
 
 function parseDate(value) {
   if (!value) return new Date(); // default: now
-  const m = ISO_RE.exec(value.trim());
-  const d = m && new Date(value.trim());
+  const text = value.trim();
+  const m = ISO_RE.exec(text);
+  // A time without a zone would be read as the server's local time (different skies on a Berlin and a UTC
+  // machine). Rule: no zone given = UTC, like a date without a time already is.
+  const d = m && new Date(m[4] && !m[7] ? `${text}Z` : text);
   const [year, month, day] = m ? m.slice(1, 4).map(Number) : [];
   // new Date() quietly turns 2026-02-30 into March 2: check that the calendar day really exists
   const realDay = m && new Date(Date.UTC(year, month - 1, day)).getUTCDate() === day && month >= 1 && month <= 12;
