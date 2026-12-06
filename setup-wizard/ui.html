@@ -61,8 +61,11 @@
   .stats div { font-size: 13px; color: var(--muted); }
   .stats b { display: block; font-size: 22px; color: var(--text); }
   h3.sub { font-size: 14.5px; margin: 16px 0 0; }
-  .pw { display: flex; gap: 4px; }
+  .pw { display: flex; gap: 4px; align-items: center; } /* input keeps its normal height next to the 44 px button */
   .pw input { flex: 1; min-width: 0; }
+  /* small helpers on the 4/8/16/24 spacing scale (instead of inline styles) */
+  .m-0 { margin: 0; } .mt-0 { margin-top: 0; } .mt-8 { margin-top: 8px; } .end { align-self: flex-end; } #msg-sql { white-space: pre-wrap; } /* id, not class: show() rewrites className */
+  h3.sub { font-size: 15px; margin: 16px 0 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pw .eye { padding: 4px 8px; min-width: 44px; min-height: 44px; } /* 44 px: big enough to tap */
   table.scan { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
@@ -107,7 +110,7 @@
     </div>
     <div class="row">
       <button type="button" id="preset-docker">Lokale Docker-Umgebung</button>
-      <span class="hint" style="margin:0">Füllt alles für <code>docker compose up -d</code> auf diesem PC aus (Werte aus <code>compose.yaml</code>, Ports aus <code>.env</code>).</span>
+      <span class="hint m-0">Füllt alles für <code>docker compose up -d</code> auf diesem PC aus (Werte aus <code>compose.yaml</code>, Ports aus <code>.env</code>).</span>
     </div>
     <p class="hint" id="preset-info" aria-live="polite"></p>
   </section>
@@ -157,7 +160,7 @@
           <p class="hint">Das ist das SQL für deine Tabellen, schon mit deinem Präfix. Kopieren und unten in das Feld einfügen,
             oder in ein anderes SQL-Programm (HeidiSQL, DBeaver, VS Code, <code>mariadb</code> im Terminal). Lies beim Einfügen
             mit: Was bedeuten <code>PRIMARY KEY</code>, <code>UNIQUE</code> und <code>FOREIGN KEY</code>?</p>
-          <div class="row" style="margin-top:0"><button type="button" id="sql-copy">SQL kopieren</button></div>
+          <div class="row mt-0"><button type="button" id="sql-copy">SQL kopieren</button></div>
           <pre class="sql" id="schema-sql"></pre>
         </div>
         <div id="task-write" class="hidden">
@@ -175,7 +178,7 @@
           <button type="button" id="sql-run">Ausführen</button>
           <button type="button" id="tables-check">Tabellen prüfen</button>
         </div>
-        <div class="msg" role="status" id="msg-sql" style="white-space:pre-wrap"></div>
+        <div class="msg" role="status" id="msg-sql"></div>
         <ul class="checklist" id="check-result"></ul>
       </div>
     </div>
@@ -188,7 +191,7 @@
       <label class="toggle"><input type="checkbox" id="step-nodered" checked> einrichten</label>
     </div>
     <div class="body">
-      <label class="mode" style="margin-top:8px">Wie?
+      <label class="mode mt-8">Wie?
         <select id="nodered-mode">
           <option value="auto">automatisch einrichten</option>
           <option value="export">Flow als JSON exportieren und selbst importieren</option>
@@ -208,27 +211,27 @@
         <div class="row">
           <label class="f">von Port<input type="number" id="scan-from" value="1880"></label>
           <label class="f">bis Port<input type="number" id="scan-to" value="1999"></label>
-          <button type="button" id="scan" style="align-self:flex-end">Suchen</button>
+          <button type="button" id="scan" class="end">Suchen</button>
         </div>
         <div class="msg" role="status" id="msg-scan"></div>
         <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th><span class="sr-only">Auswahl</span></th></tr></thead><tbody></tbody></table>
       </details>
       <div class="row"><button data-test="nodered">Verbindung testen</button></div>
       <div class="msg" role="status" id="msg-nodered"></div>
-      <label class="toggle hidden" id="overwrite-wrap" style="margin-top:8px"><input type="checkbox" id="nodered-overwrite">
+      <label class="toggle hidden mt-8" id="overwrite-wrap"><input type="checkbox" id="nodered-overwrite">
         <span>Trotzdem überschreiben: das ist wirklich mein Node-RED</span></label>
       </div>
       <div id="export-box" class="hidden">
         <p class="hint">Der Flow kommt mit deinen Werten: Datenbank-Adresse aus Sicht von Node-RED (oben bei der Datenbank,
           „Erweitert“), Datenbankname und dein Tabellen-Präfix. Benutzer und Passwort der Datenbank stehen <b>nicht</b> darin,
           die trägst du in Node-RED ein.</p>
-        <div class="row" style="margin-top:0">
+        <div class="row mt-0">
           <button type="button" id="flow-make">Flow erzeugen</button>
           <button type="button" id="flow-copy" disabled>Kopieren</button>
           <button type="button" id="flow-download" disabled>Herunterladen</button>
         </div>
         <div class="msg" role="status" id="msg-flow"></div>
-        <textarea id="flow-json" aria-label="Node-RED-Flow als JSON zum Kopieren" rows="8" readonly class="hidden" style="margin-top:8px"></textarea>
+        <textarea id="flow-json" aria-label="Node-RED-Flow als JSON zum Kopieren" rows="8" readonly class="hidden mt-8"></textarea>
         <ol class="howto">
           <li>Node-RED im Browser öffnen. Fehlt der MySQL-Knoten: Menü ☰ → <b>Palette verwalten</b> → <b>Installieren</b> →
             <code>node-red-node-mysql</code> suchen und installieren.</li>
@@ -262,7 +265,7 @@
       </div>
       <div class="row"><button data-test="grafana">Verbindung testen</button></div>
       <div class="msg" role="status" id="msg-grafana"></div>
-      <div class="grid hidden" id="ds-wrap" style="margin-top:10px">
+      <div class="grid hidden mt-8" id="ds-wrap">
         <label class="f">Datenquelle für dein Dashboard<select id="grafana-ds"></select></label>
       </div>
     </div>
@@ -283,13 +286,13 @@
     <h2><span class="num">✓</span> Fertig</h2>
     <div class="links" id="links"></div>
     <div class="stats" id="stats"></div>
-    <h3 style="font-size:15px;margin:18px 0 0">Ältere Erdbeben laden (Backfill)</h3>
+    <h3 class="sub">Ältere Erdbeben laden (Backfill)</h3>
     <p class="hint">Für aussagekräftige Vergleiche braucht es viele Beben. Ein Jahr mit Magnitude ≥ 5 sind etwa 1500 Beben;
       Node-RED berechnet danach in wenigen Minuten alle Positionen. Jahre nacheinander laden.</p>
     <div class="row">
       <label class="f">Jahr<select id="bf-year"></select></label>
       <label class="f">Mindest-Magnitude<select id="bf-mag"><option>4.5</option><option selected>5</option><option>6</option></select></label>
-      <button id="backfill" style="align-self:flex-end">Erdbeben laden</button>
+      <button id="backfill" class="end">Erdbeben laden</button>
     </div>
     <div class="msg" role="status" id="msg-backfill"></div>
   </section>
