@@ -120,6 +120,10 @@
 
   .doc, .results { font-weight: 400; } /* thin 300 only for big text: long reading on parchment */
   .loading { color: var(--muted); }
+  dialog#ask { max-width: 460px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); padding: 20px 22px; }
+  dialog#ask::backdrop { background: #0006; }
+  dialog#ask p { white-space: pre-line; margin: 10px 0 18px; }
+  .ask-buttons { display: flex; gap: 8px; justify-content: flex-end; }
   .fatal { margin: 24px auto; }
   .badge:not(.ok):not(.part) { color: var(--text); }
   .doc { max-width: 860px; padding: 20px 30px 56px; }
@@ -258,6 +262,8 @@
   </div>
 </div>
 <div class="modal" id="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="box-head"><b id="modalTitle"></b><button id="modalClose">Schließen</button></div><div class="box-body" id="modalBody"></div></div></div>
+
+<dialog id="ask" aria-labelledby="askTitle"><form method="dialog"><b id="askTitle"></b><p id="askText"></p><div class="ask-buttons"><button value="cancel" id="askCancel">Abbrechen</button><button value="ok" id="askOk" class="primary">OK</button></div></form></dialog>
 
 <script type="module" src="ui/app.mjs"></script>
 </body>

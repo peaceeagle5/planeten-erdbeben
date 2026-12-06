@@ -166,6 +166,23 @@ function setDirty(dirty) {
   renderHead();
 }
 
+/**
+ * Themed replacement for alert()/confirm(): the native <dialog> keeps focus inside, closes on Esc and
+ * blocks the page behind it. Resolves true for the main button, false for "Abbrechen" or Esc.
+ */
+function ask({ title, text, ok = 'OK', cancel = null }) {
+  const d = $('ask');
+  $('askTitle').textContent = title;
+  $('askText').textContent = text;
+  $('askOk').textContent = ok;
+  $('askCancel').textContent = cancel ?? '';
+  $('askCancel').hidden = !cancel;
+  d.returnValue = '';
+  d.showModal();
+  (cancel ? $('askCancel') : $('askOk')).focus(); // safe default: never start on the destructive button
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }));
+}
+
 async function save() {
   if (!isDirty()) return true;
   try {
@@ -174,23 +191,27 @@ async function save() {
     setDirty(false);
     return true;
   } catch (err) {
-    alert(`Speichern fehlgeschlagen: ${err.message}`);
+    await ask({ title: 'Speichern fehlgeschlagen', text: err.message });
     return false;
   }
 }
 
 async function resetToTemplate(path) {
   const name = path.split('/')[1];
-  const question = `Deine Version von ${name} wird durch die leere Vorlage ersetzt.\n`
-    + 'Sie wird vorher in meine-uebungen/.cockpit/sicherungen gesichert.\n\nWirklich?';
-  if (!confirm(question)) return;
+  const sure = await ask({
+    title: `${name} zurücksetzen?`,
+    text: `Deine Version von ${name} wird durch die leere Vorlage ersetzt.\n`
+      + 'Sie wird vorher in meine-uebungen/.cockpit/sicherungen gesichert.',
+    ok: 'Vorlage wiederherstellen', cancel: 'Abbrechen',
+  });
+  if (!sure) return;
   try {
     const result = await api('/api/reset', { path });
     S.editor = null;
     await render();
     term.info(`Vorlage wiederhergestellt. Deine alte Version: meine-uebungen/${result.backup}`);
   } catch (err) {
-    alert(err.message);
+    await ask({ title: 'Zurücksetzen fehlgeschlagen', text: err.message });
   }
 }
 
@@ -355,7 +376,7 @@ async function openProjectFile(target, anchor) {
     openModal();
     if (anchor) document.getElementById(anchor)?.scrollIntoView();
   } catch (err) {
-    alert(err.message);
+    await ask({ title: 'Datei kann nicht angezeigt werden', text: err.message });
   }
 }
 
