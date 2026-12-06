@@ -224,9 +224,10 @@ async function renderEditor(c, u, name) {
     <span class="spacer"></span>
     <button id="edReset" title="Ersetzt die Datei durch die leere Vorlage. Deine Version wird vorher gesichert.">Vorlage wiederherstellen</button>
     <button id="edSave">Speichern (Strg/Cmd+S)</button></div>
+    <p class="ed-keys" id="edKeys">Tab rückt ein. Zum Verlassen des Editors: erst Esc, dann Tab.</p>
     <div class="editor"><div class="gutter" id="gutter"></div><div class="code-wrap">
     <pre class="code hl" id="hl" aria-hidden="true"></pre>
-    <textarea class="code" id="ed" aria-label="Übungsdatei bearbeiten" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
+    <textarea class="code" id="ed" aria-label="Übungsdatei bearbeiten" aria-describedby="edKeys" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
   const ed = $('ed');
   const gutter = $('gutter');
   const hl = $('hl');
@@ -249,8 +250,14 @@ async function renderEditor(c, u, name) {
     hl.scrollTop = ed.scrollTop;
     hl.scrollLeft = ed.scrollLeft;
   });
+  // In code, Tab means "indent", so the editor keeps it. Keyboard users still need a way out (WCAG 2.1.2
+  // "no keyboard trap"): Esc first, then Tab moves on to the next control, like in VS Code and CodeMirror.
+  let leaveOnTab = false;
+  ed.addEventListener('blur', () => { leaveOnTab = false; });
   ed.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || e.shiftKey) return;
+    if (e.key === 'Escape') { leaveOnTab = true; return; }
+    if (e.key !== 'Tab') { leaveOnTab = false; return; }
+    if (e.shiftKey || leaveOnTab) return; // let the browser move the focus
     e.preventDefault();
     ed.setRangeText('  ', ed.selectionStart, ed.selectionEnd, 'end');
     ed.dispatchEvent(new Event('input'));
