@@ -66,10 +66,14 @@ vertrauenswürdige Netze oder HTTPS. Im Schulnetz mit HTTP ist das ein bekanntes
 
 ## 4. Mehrfach ausführbar (idempotent) und fremde Tabs schützen
 
+- Name prüfen, bevor etwas angelegt wird: Ein Name ohne lateinische Buchstaben („Ольга“) ergäbe einen leeren
+  Präfix, und leer heißt „gemeinsame Tabellen“. Darum lehnt der Assistent so einen Namen ab, auf der Seite **und**
+  im Server (`nameProblem()` in [shared/tables.js](../../shared/tables.js)). Warum doppelt: Die Prüfung im Browser
+  ist nur bequem, verlassen kann man sich nur auf die im Server.
 - Datenbank: nur **fehlende** Tabellen anlegen, mit dem Präfix der Person (`anna_events` …). Fehlen in alten
   Tabellen neue Spalten, kommen sie per `ALTER TABLE` dazu, und die betroffenen Events werden zum Neuberechnen
   auf `sky_computed = 0` gesetzt.
-- Plugin und „View“-Umschalter: nie fatal. Fehlen die Rechte oder ist Grafana zu alt, bleibt das Sonnensystem
+- Plugin und „Ansicht“-Umschalter: nie fatal. Fehlen die Rechte oder ist Grafana zu alt, bleibt das Sonnensystem
   leer bzw. stehen Karte und Sonnensystem nebeneinander, der Rest wird trotzdem eingerichtet.
 - Node-RED: den eigenen Tab am Backfill-Node erkennen (Node-RED vergibt neuen Tabs eine eigene ID, behält aber
   die Node-IDs) und ihn **ersetzen** statt einen zweiten anzulegen.

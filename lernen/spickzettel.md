@@ -42,8 +42,8 @@ Im Labor mit Pi gilt dasselbe Bild, nur mit der IP des Pi statt `127.0.0.1` und 
 | „Setup: Benutzername oder Passwort falsch“ | „Datenbank- und Grafana-Login sind verschiedene! Welcher war es?“ |
 | „Grafana: nur Leserechte“ | „Dein Konto ist Viewer. Die Lehrkraft muss dich auf Editor stellen.“ |
 | „Dashboard leer, alles 0“ | „Node-RED → Debug-Fenster (Käfer rechts): Was steht da? ENOTFOUND = Pi hat kein Internet.“ |
-| „pending wird nicht weniger“ | „Teil 2 im Flow läuft nicht: Steht unter ‚Himmel berechnen‘ ein Fehler?“ |
-| „Panel: No data“ | „Zeitbereich oben rechts vergrößern, Min. magnitude kleiner stellen.“ |
+| „Pipeline: ‚warten‘ wird nicht weniger“ | „Teil 2 im Flow läuft nicht: Steht unter ‚Himmel berechnen‘ ein Fehler?“ |
+| „Panel: No data“ | „Zeitbereich oben rechts vergrößern, ‚Mindest-Magnitude‘ kleiner stellen.“ |
 | „Windows blockiert die Datei“ | „‚Weitere Informationen‘ → ‚Trotzdem ausführen‘.“ |
 | „Nach Neustart ist alles weg“ | „Nein: Die Daten sind in der Datenbank. Node-RED macht einfach weiter.“ |
 | „docker: command not found“ / „npm install docker geht nicht“ | „Docker ist kein npm-Paket. Docker Desktop installieren und starten (ERSTE-SCHRITTE.md).“ |
@@ -63,11 +63,11 @@ Im Labor mit Pi gilt dasselbe Bild, nur mit der IP des Pi statt `127.0.0.1` und 
 
 ## Was die Ergebnisse bedeuten (und was nicht)
 
-- Rot (Beben) gegen Grau (Kontrolle) vergleichen. Kleine Unterschiede sind **normaler Zufall**.
+- Rosa (Erdbeben) gegen Blau (Kontrolle) vergleichen. Kleine Unterschiede sind **normaler Zufall**.
 - Bei vielen Vergleichen sind einige **zufällig** auffällig. Gilt erst, wenn es sich mit neuen Daten wiederholt.
 - **Nachbeben** verzerren alles. Beispiel aus unseren Daten: Kamtschatka (M8,8, Juli 2025) erzeugte allein
   ein scheinbares „Mondphasen-Signal“, das ohne Nachbeben verschwindet.
 - Auffällig heißt nicht **verursacht**. Physikalisch plausibel sind nur die Gezeiten von Mond und Sonne.
-- Selbst ausprobieren: im Dashboard unten „Correlation finder“, „Aftershocks“ auf „All quakes“ stellen und
-  zusehen, wie ein „Effekt“ entsteht. Mit „Main shocks only“ ist er weg. Gründlich: `npm run korrelation`.
+- Selbst ausprobieren: im Dashboard unten „Zusammenhang-Finder“, oben „Nachbeben“ auf „Alle Beben“ stellen und
+  zusehen, wie ein „Effekt“ entsteht. Mit „Nur Hauptbeben“ ist er weg. Gründlich: `npm run korrelation`.
 - Für langsame Planeten (Jupiter bis Pluto) sagen unsere Kontroll-Events nichts: Sie liegen in anderen Jahren.

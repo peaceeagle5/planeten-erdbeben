@@ -140,8 +140,8 @@
 <text x="1657.4285714285713" y="598" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">Dashboard</text>
 <text x="1657.4285714285713" y="621" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">Backfill holt ältere</text>
 <text x="1657.4285714285713" y="644" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">Beben von USGS</text>
-<text x="1657.4285714285713" y="667" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">(≈ 1500 pro Jahr</text>
-<text x="1657.4285714285713" y="690" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">bei M ≥ 5)</text>
+<text x="1657.4285714285713" y="667" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">(≈ 8500 pro Jahr</text>
+<text x="1657.4285714285713" y="690" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5b6576" text-anchor="start">bei M ≥ 4,5)</text>
 <rect x="40" y="850" width="1840" height="190" rx="16" fill="#ffffff" stroke="#d5dae2" stroke-width="1.5"/>
 <text x="66" y="892" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#2457c5" text-anchor="start">DANACH LÄUFT VON ALLEIN</text>
 <rect x="66" y="914" width="210" height="92" rx="12" fill="#f4f6f9" stroke="#5b6576" stroke-width="2"/>

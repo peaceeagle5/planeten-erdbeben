@@ -62,7 +62,7 @@ Den Code baut [flow-builder.js](../../node-red/flow-builder.js) zusammen.
 |---|---|---|
 | alle 5 min | inject | startet alle 300 s, einmal 5 s nach dem Start |
 | USGS M4.5+ letzter Tag | http request | `GET` auf den USGS-Feed, Antwort als Objekt in `msg.payload` |
-| Backfill 2025 M5+ | inject | nur per Klick; `payload` = `{"start","end","minmag"}` |
+| Backfill 2025 M4.5+ | inject | nur per Klick; `payload` = `{"start","end","minmag"}`, Standard: 2025 ab M4,5 (wie der Live-Feed, rund 8500 Beben). Der Setup-Assistent schickt beim Klick auf „Erdbeben laden“ sein gewähltes Jahr und seine Magnitude mit |
 | USGS-Abfrage bauen | function | baut aus dem payload die Katalog-URL in `msg.url` ([backfill-url.js](../../node-red/functions/backfill-url.js)) |
 | USGS Katalog | http request | URL leer → nimmt `msg.url` |
 | Beben + Kontrollen → SQL | function | pro Beben 2 Nachrichten mit `INSERT IGNORE` ([split-usgs.js](../../node-red/functions/split-usgs.js)) |

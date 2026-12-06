@@ -2184,7 +2184,7 @@
           "rawSql": "SELECT latitude, longitude, place\nFROM events\nWHERE id = IF(${event:sqlstring} = '',\n              (SELECT id FROM events WHERE kind = 'earthquake' AND sky_computed = 1\n               ORDER BY time_utc DESC LIMIT 1),\n              CAST(${event:sqlstring} AS UNSIGNED))"
         }
       ],
-      "description": "Rote Punkte: Erdbeben. Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). Weißer Ring: das Beben, das oben im Himmel-Panel gezeigt wird. Ein Beben anklicken, dann „Himmel bei diesem Beben zeigen“.",
+      "description": "Punkte: Erdbeben (je stärker, desto röter). Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). Weißer Ring: das Beben, das oben im Himmel-Panel gezeigt wird. Ein Beben anklicken, dann „Himmel bei diesem Beben zeigen“.",
       "fieldConfig": {
         "defaults": {
           "color": {

@@ -75,7 +75,7 @@ Zusatzaufgabe ohne Code: Zeichne das Bild oben aus dem Gedächtnis auf Papier, m
 
 | Beobachtung | Welcher Teil ist betroffen? |
 |---|---|
-| Dashboard leer, Zähler „pending“ steigt | Node-RED rechnet nicht (Einheit 07) |
+| Dashboard leer, Zähler „warten“ im Panel „Pipeline“ steigt | Node-RED rechnet nicht (Einheit 07) |
 | Dashboard leer, Zähler bleibt bei 0 | Node-RED holt nichts oder erreicht die Datenbank nicht (Einheiten 07, 10) |
 | Grafana zeigt „Datenquelle nicht erreichbar“ | Verbindung Grafana → Datenbank (Einheiten 08, 10) |
 | Browser: „Seite nicht erreichbar“ | Dienst läuft nicht oder falscher Port (Einheit 10) |

@@ -234,7 +234,7 @@ const dashboard = {
     {
       id: 3, type: 'geomap', title: 'Erdbeben (M ≥ $minmag)', gridPos: { x: 0, y: 14, w: 14, h: 14 }, datasource: DS,
       targets: [target(Q[1]), { ...target(Q[8]), refId: 'B' }, { ...target(Q[10]), refId: 'C' }],
-      description: 'Rote Punkte: Erdbeben. Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). ' +
+      description: 'Punkte: Erdbeben (je stärker, desto röter). Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). ' +
         'Weißer Ring: das Beben, das oben im Himmel-Panel gezeigt wird. Ein Beben anklicken, dann „Himmel bei diesem Beben zeigen“.',
       fieldConfig: { defaults: { color: { mode: 'continuous-YlRd' }, decimals: 1,
         links: [{ title: 'Himmel bei diesem Beben zeigen', url: QUAKE_LINK, oneClick: true }] }, overrides: [

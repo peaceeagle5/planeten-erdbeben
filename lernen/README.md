@@ -22,6 +22,12 @@ und im Projektordner muss einmal `npm install` gelaufen sein.
 Öffnet im Browser eine Seite mit allen Einheiten: Erklärung lesen, Übungsdatei bearbeiten, auf **Prüfen ▶** klicken.
 Unten ist ein Terminal, in dem die echten Befehle laufen (`node --test "01-js-werkzeuge/*.test.js"`, `npm run lernen`, `git status` …).
 
+**Tastatur im Editor:** **Tab** rückt ein (zwei Leerzeichen), wie in VS Code. Zum **Verlassen** des Editors erst
+**Esc**, dann **Tab** drücken; **Umschalt+Tab** geht immer zurück zum vorigen Element. Der Hinweis steht auch unter
+der Leiste über dem Editor. Warum: Wer nur mit der Tastatur arbeitet (oder mit einem Screenreader), muss jedes
+Feld auch wieder verlassen können, sonst sitzt er im Editor fest. Diese Regel heißt in den Barrierefreiheits-
+Richtlinien WCAG 2.1 „Keine Tastaturfalle“ (Kriterium 2.1.2).
+
 Deine Lösungen liegen im Ordner **`meine-uebungen/`** im Projektordner, einer Kopie von `lernen/`.
 Der Ordner steht in der `.gitignore`: `git pull` überschreibt ihn nicht, und deine Lösungen landen nicht im Repository.
 Neue Einheiten kommen beim nächsten Start automatisch dazu, deine eigenen Dateien bleiben, wie sie sind.
