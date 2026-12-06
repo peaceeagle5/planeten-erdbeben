@@ -194,3 +194,56 @@ for all targets.
 - Built `dist/planeten-erdbeben-setup-macos-arm64` and `dist/planeten-lern-cockpit-macos-arm64` (git-ignored, left in place).
 - Re-ran `npm run flow-import` / `npm run dashboard` (no diff at the time).
 - Added `tests/acceptance/` and this file. No product code changed.
+
+## Re-test (2026-12-06, after the fixes)
+
+Re-tested on `30caaf0`, then again on `8d590ac` (four more commits landed while I worked: `9b04231`, `4701582`,
+`16c6579`, `8d590ac`). The verdict is for `8d590ac`. The gate runs used a clean `git archive` export, so
+uncommitted work by other agents didn't affect them. Local Docker only; the class Pi was never contacted.
+
+| Bug | Status | Evidence |
+|---|---|---|
+| BUG-1 unit 06 flaky while the DB is written | **fixed, verified** | Isolated copy DB `qa_race2` (4620 events, deleted afterwards). At the old rate (1 insert every 50 ms) the old test passed 5 of 5 times as well, so that rate no longer shows the bug. I raised the writer to 1 insert/ms (~470 inserts/s). **Control, old test (`d9373ae^`):** 5 of 5 runs `ℹ fail 3`. **Fixed test:** 10 of 10 runs `ℹ pass 8 ℹ fail 0` at the same rate (plus 10 of 10 at 50 ms). A wrong answer still fails ("Ergebnis weicht ab"). A correct answer written differently (lower case, other alias) passes, and so does one with ä ö ü ß and an emoji in a literal. Two statements are refused. An SQL error (`Table … doesn't exist`) fails only that task, and the next tasks are still checked correctly, so the transaction is closed cleanly. Tables are InnoDB, isolation is REPEATABLE-READ, so the snapshot works. Unit 11 doesn't query the DB in its tests. |
+| BUG-2 planet API freezes on a far-away date | **fixed, verified** (freeze). The binding wasn't changed, but it's documented now (README, "Optional planet API") | `date=12345` → 400 in 0.02 s. `9999-01-01`, `1599-12-31`, `2501-01-01` → 400 "the year must be between 1600 and 2500". `1600-01-01` and `2500-12-31` → 200. `-001000-01-01` → 400. `/health` answers right after. A broken request path (`GET //[x`) → 400, the process keeps running (on `9b04231` and later). The server still listens on `*:3011` (all interfaces, `lsof`). README now says so in bold. Whether it should bind to 127.0.0.1 is the security agent's finding M4 and Pascal's decision, not an open QA bug. |
+| BUG-3 blank latitude = 0, hex, impossible dates | **fixed, verified** | `lat=%20`, `lat=` and no `lat` → 400 "Missing parameter: lat". `0x10`, `1e1`, `Infinity`, `52,5`, `.5`, `5.`, emoji, 91, `lon=181` → 400. `2026-02-30`, `2026-02-29`, `T25:00` → 400. `2024-02-29` → 200. `orb` −1 / abc / 1000 → 400; 0 and 15 → 200. |
+| BUG-6 `--schritt 0.5` accepted | **fixed, verified** | `0.5`, `0`, `-5`, `181`, `30abc` → "--schritt muss zwischen 1 und 180 liegen.", exit 1. `1`, `1.5`, `180` → exit 0. `--schritt` without a value → "Nach --schritt fehlt der Wert", exit 1. |
+| BUG-7 misspelled option ignored | **fixed, verified** | `--minmg 5`, `--MINMAG 5`, `-minmag 5`, `--schritt=30`, a stray `extra` → "Unbekannte Option …" plus the list of valid ones, exit 1. `--minmag 4,5` → M ≥ 4.5, exit 0. |
+| BUG-8 cockpit shows the Node-RED credential secret | **fixed, verified** | Cockpit started with `LERN_NO_BROWSER=1`, its own work folder `qa2-uebungen` (deleted afterwards). Got **403**: `node-red/data/.config.runtime.json` (also `.CONFIG…`, `.config.users.json`, `…json.backup`), `backup/…` (also `BACKUP/`), `.env`, `.ENV`, `.env.xampp`, `.Env.Xampp`, `.git/config`, `node_modules/…`, `../../.ssh/config`, `/etc/passwd`, `node-red/../.env`. A symlink in the work folder pointing to `../.env` → 403. A symlink pointing outside the project → 403. No token → 403, wrong Host → 403. Still **200**: `node-red/data/settings.js`. In this install it has no active `credentialSecret` or `adminAuth`, so nothing secret leaks today (see N2). |
+| BUG-10 leftover practice folder breaks `make check` | **fixed, verified** | `make check` → exit 0 with `qa2-uebungen/` (a real cockpit copy) in the working tree, and with `smoke-uebungen/` in the clean export (`*-uebungen/` is in the ESLint ignore list). |
+
+Not re-tested, because they're still open as decisions for Pascal (nightly report, "Your decisions"): BUG-4
+(acceptance test still `todo`), BUG-5, BUG-9.
+
+### Regression smoke (on `8d590ac` unless noted)
+
+- `make check` on a clean export, against the local Docker DB (user `lernen`), with a leftover `smoke-uebungen/`: **exit 0**.
+  The JS tests were 102: 101 pass, 1 todo (BUG-4, on purpose). Learning units: 159 pass, 1 skipped (own Git repo, as designed).
+  Also exit 0 in the working tree on `30caaf0`, with `qa2-uebungen/` present.
+- `npm run korrelation` against the local Docker DB: exit 0, 1307 main quakes vs 1307 controls (of 2310). `--suche`,
+  `--metrik altitude --koerper Jupiter` and `--minmag 6` work. `--koerper Mönd` and a bad `--praefix` give clear messages.
+- Setup wizard (`SETUP_NO_BROWSER=1`, port 8798): the page with the token → 200. Without the token → 403 with the German sentence.
+  API calls without the token → 403. `/api/docker-preset` → ports 3307/1880/3000. `/api/test` db → "Verbunden mit MariaDB 11.8.9".
+  `/api/test` nodered → owner conflict "Pascal" found, as before.
+- Lern-Cockpit (`LERN_NO_BROWSER=1`, port 8797): page 200. `/api/state` lists the units. In the terminal, `node --version` →
+  v26.13.1, and `node --test 01-js-werkzeuge` runs: 8 fail, which is right for unsolved exercises. Progress is saved.
+- Planet API: see BUG-2/3. Normal requests (`lat=52.5&lon=13.4`, ISO with `Z`, `+01:00` and milliseconds) → 200.
+
+### New findings (minor, not blocking)
+
+- **N1 (minor):** `date=2026-12-06T12:00` (no zone) is read as the **server's local time** (answer `11:00:00Z` here in
+  Berlin), but `date=2026-12-06` is read as UTC. The README lists both forms and doesn't say which zone applies. So a
+  pupil on a UTC machine and one on a Berlin machine get different skies for the same URL. Either treat "no zone" as UTC,
+  or say "local time of the computer running the API" in the README. Question for Pascal.
+- **N2 (minor, for `security`):** the cockpit file viewer still shows `node-red/data/settings.js`. That's harmless today,
+  but this is the file where Node-RED keeps `credentialSecret` and the `adminAuth` password hash once someone sets them
+  (the nightly report suggests `adminAuth`). Blocking `node-red/data/` as a whole would close that.
+- **U6 (cosmetic):** `korrelation --help` says "Unbekannte Option" (it does list the valid options, so that's fine).
+
+### Clean-up for this re-test
+
+Created and **removed again:** DB `qa_race2`, the work folder `qa2-uebungen/` (with its `.cockpit/` state), two scratch exports
+of the repo, and my own planet API, wizard and cockpit processes (ports 3011, 3012, 8797, 8798 are free again). The compose
+stack was left running as I found it. No product code was changed.
+
+**Verdict: QA PASSED.** Every bug I re-tested is fixed. There are no open blockers or majors. N1, N2 and the decisions
+on BUG-4/5/9 are minor and open.

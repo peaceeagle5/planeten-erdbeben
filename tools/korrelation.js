@@ -24,20 +24,22 @@ const NAMEN = {
 const BEREICH = { 'nearest 20 %': 'nächste 20 %', 'farthest 20 %': 'fernste 20 %' };
 
 const VALUE_OPTIONS = ['metrik', 'koerper', 'schritt', 'minmag', 'praefix'];
+const USAGE = `Möglich: --${VALUE_OPTIONS.join(' <Wert>, --')} <Wert>, --suche, --mit-nachbeben`;
 const EXAMPLE = { metrik: 'moon-phase', koerper: 'Moon', schritt: '30', minmag: '5', praefix: 'anna_' };
 
 function args(argv) {
   const o = { metrik: 'moon-phase', koerper: 'Moon', schritt: 30, minmag: 0, praefix: '', suche: false, nachbeben: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--suche') o.suche = true;
+    if (a === '--help' || a === '-h') o.hilfe = true;
+    else if (a === '--suche') o.suche = true;
     else if (a === '--mit-nachbeben') o.nachbeben = true;
     else if (a.startsWith('--') && VALUE_OPTIONS.includes(a.slice(2))) {
       const value = argv[++i];
       if (value === undefined || value.startsWith('--')) throw new Error(`Nach ${a} fehlt der Wert, z. B. ${a} ${EXAMPLE[a.slice(2)]}`);
       o[a.slice(2)] = value;
     }
-    else throw new Error(`Unbekannte Option "${a}". Möglich: --${VALUE_OPTIONS.join(' <Wert>, --')} <Wert>, --suche, --mit-nachbeben`);
+    else throw new Error(`Unbekannte Option "${a}". ${USAGE}`);
   }
   o.schritt = Number(o.schritt);
   const mag = String(o.minmag).trim().replace(',', '.'); // deutsches Komma erlauben: 4,5
@@ -167,6 +169,7 @@ function suche(rows, o) {
 
 async function main() {
   const o = args(process.argv.slice(2));
+  if (o.hilfe) { console.log(`npm run korrelation -- [Optionen]\n${USAGE}`); return; }
   const rows = await laden(normalizePrefix(o.praefix));
   if (!rows.some((r) => r.kind === 'earthquake')) throw new Error('Keine berechneten Erdbeben in der Datenbank.');
   if (o.suche) suche(rows, o); else einzeln(rows, o);

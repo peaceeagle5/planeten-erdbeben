@@ -21,3 +21,8 @@ test('options need the two dashes and a value', () => {
   assert.throws(() => args(['--minmag', '--suche']), /Nach --minmag fehlt der Wert/);
   assert.equal(args(['--praefix', 'anna_', '--suche']).praefix, 'anna_');
 });
+
+test('--help is a request, not an error', () => {
+  assert.equal(args(['--help']).hilfe, true);
+  assert.equal(args(['-h']).hilfe, true);
+});

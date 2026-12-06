@@ -554,7 +554,9 @@ function projectFile(relPath) {
   const parts = path.relative(fs.realpathSync(PROJECT), real).toLowerCase().split(path.sep);
   const secret = parts.some((s) => s.startsWith('.env') || s.startsWith('.config') || s === '.git'
     || s === 'node_modules' || s === 'backup' || /cred/.test(s));
-  if (!inside(fs.realpathSync(PROJECT), real) || secret) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
+  // node-red/data holds settings.js (credentialSecret, adminAuth hash) and the flow credentials.
+  const noderedData = parts[0] === 'node-red' && parts[1] === 'data';
+  if (!inside(fs.realpathSync(PROJECT), real) || secret || noderedData) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
   if (!fs.statSync(real).isFile()) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
   if (fs.statSync(real).size > 500_000) throw new HttpError(413, 'Die Datei ist zu groß für die Anzeige.');
   return fs.readFileSync(real, 'utf8');
