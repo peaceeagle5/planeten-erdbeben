@@ -31,7 +31,7 @@
   .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .toggle { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); cursor: pointer; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
-  label.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+  label.f, div.f { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
   input[type=text], input[type=password], input[type=number], select {
     font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--field-line); border-radius: 6px; padding: 7px 9px; width: 100%;
   }
@@ -63,11 +63,12 @@
   h3.sub { font-size: 14.5px; margin: 16px 0 0; }
   .pw { display: flex; gap: 4px; }
   .pw input { flex: 1; min-width: 0; }
-  .pw .eye { padding: 4px 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pw .eye { padding: 4px 8px; min-width: 44px; min-height: 44px; } /* 44 px: big enough to tap */
   table.scan { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
   table.scan th, table.scan td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
   table.scan th { color: var(--muted); font-weight: 500; font-size: 13px; }
-  table.scan td button { padding: 4px 10px; }
+  table.scan td button { padding: 4px 10px; min-height: 44px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
   .hidden { display: none !important; }
   textarea { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); background: var(--input);
@@ -97,7 +98,7 @@
 
   <!-- Server address -->
   <section class="card">
-    <h2><span class="num">★</span> Wer bist du, und wo ist der Server?</h2>
+    <h2><span class="num">★</span> Wer bist du und wo ist der Server?</h2>
     <p class="hint">Dein Name steht später im Node-RED-Tab und im Titel deines Grafana-Dashboards. So sieht jede:r,
       wem was gehört. Die IP-Adresse des Raspberry Pi füllt alle Adressfelder unten automatisch.</p>
     <div class="grid big">
@@ -136,7 +137,7 @@
         frag deine Lehrkraft. Das Passwort wird nirgends gespeichert.</p>
       <div class="grid">
         <label class="f">Datenbank-Benutzer<input type="text" id="db-user" autocomplete="off"></label>
-        <label class="f">Datenbank-Passwort<span class="pw"><input type="password" id="db-password" autocomplete="off"><button type="button" class="eye" data-eye="db-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="db-password">Datenbank-Passwort</label><span class="pw"><input type="password" id="db-password" autocomplete="off"><button type="button" class="eye" data-eye="db-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <details>
         <summary>Erweitert: Adresse der Datenbank aus Sicht von Node-RED und Grafana</summary>
@@ -199,7 +200,7 @@
         <label class="f">Adresse<input type="text" id="nodered-host" data-auto="host"></label>
         <label class="f">Dein Port<input type="number" id="nodered-port" placeholder="z. B. 1893"></label>
         <label class="f">Benutzer (nur falls Login aktiv)<input type="text" id="nodered-user" autocomplete="off"></label>
-        <label class="f">Passwort (nur falls Login aktiv)<span class="pw"><input type="password" id="nodered-password" autocomplete="off"><button type="button" class="eye" data-eye="nodered-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="nodered-password">Passwort (nur falls Login aktiv)</label><span class="pw"><input type="password" id="nodered-password" autocomplete="off"><button type="button" class="eye" data-eye="nodered-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <details id="scan-box">
         <summary>Port vergessen? Mein Node-RED finden</summary>
@@ -210,7 +211,7 @@
           <button type="button" id="scan" style="align-self:flex-end">Suchen</button>
         </div>
         <div class="msg" role="status" id="msg-scan"></div>
-        <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th></th></tr></thead><tbody></tbody></table>
+        <table class="scan hidden" id="scan-table"><thead><tr><th>Port</th><th>Node-RED</th><th>Eingerichtet von</th><th><span class="sr-only">Auswahl</span></th></tr></thead><tbody></tbody></table>
       </details>
       <div class="row"><button data-test="nodered">Verbindung testen</button></div>
       <div class="msg" role="status" id="msg-nodered"></div>
@@ -257,7 +258,7 @@
       <p class="hint">Melde dich mit deinem eigenen Grafana-Benutzer an. Das Passwort wird nirgends gespeichert.</p>
       <div class="grid">
         <label class="f">Grafana-Benutzer<input type="text" id="grafana-user" autocomplete="off"></label>
-        <label class="f">Grafana-Passwort<span class="pw"><input type="password" id="grafana-password" autocomplete="off"><button type="button" class="eye" data-eye="grafana-password" title="Passwort anzeigen">👁</button></span></label>
+        <div class="f"><label for="grafana-password">Grafana-Passwort</label><span class="pw"><input type="password" id="grafana-password" autocomplete="off"><button type="button" class="eye" data-eye="grafana-password" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen"><span aria-hidden="true">👁</span></button></span></div>
       </div>
       <div class="row"><button data-test="grafana">Verbindung testen</button></div>
       <div class="msg" role="status" id="msg-grafana"></div>
@@ -399,7 +400,10 @@ function syncCards() {
 }
 document.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
   const input = $(b.dataset.eye);
-  input.type = input.type === 'password' ? 'text' : 'password';
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  const text = show ? 'Passwort verbergen' : 'Passwort anzeigen';
+  b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', text); b.title = text;
 }));
 // a different port or address means a different Node-RED: ask again before overwriting
 for (const id of ['nodered-host', 'nodered-port']) $(id).addEventListener('input', () => {
@@ -533,7 +537,7 @@ document.querySelectorAll('[data-test]').forEach((b) => b.addEventListener('clic
 }));
 
 // ---- install ------------------------------------------------------------------
-const STEP_LABELS = { db: 'Datenbank', nodered: 'Node-RED', grafana: 'Grafana', verify: 'Erster Datentest' };
+const STEP_LABELS = { db: 'Datenbank', nodered: 'Node-RED', grafana: 'Grafana', verify: 'Erste Daten angekommen?' };
 const ICONS = { ok: '✓', err: '✗', warn: '!', running: '…', pending: '·' };
 function setStep(id, status, message) {
   let li = $(`st-${id}`);
@@ -620,7 +624,9 @@ $('install').addEventListener('click', async () => {
     show('msg-install', 'err', 'Die Einrichtung wurde unterbrochen (keine Antwort mehr vom Setup-Programm). Läuft das Setup-Fenster noch? Dann bitte noch einmal „Alles einrichten“ klicken.');
   }
   if (done) {
-    show('msg-install', done.verified === false ? 'warn' : 'ok', 'Einrichtung abgeschlossen.');
+    show('msg-install', done.verified === false ? 'warn' : 'ok', done.verified === false
+      ? 'Einrichtung abgeschlossen, aber es sind noch keine berechneten Erdbeben da (Grund: siehe Schritt „Erste Daten angekommen?“). In 1–2 Minuten im Dashboard nachschauen.'
+      : 'Einrichtung abgeschlossen.');
     showDone(c, done);
   }
 });

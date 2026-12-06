@@ -118,6 +118,10 @@
   .tabs button .dot { color: var(--accent-ink); }
   .content { flex: 1; overflow: auto; min-height: 0; }
 
+  .doc, .results { font-weight: 400; } /* thin 300 only for big text: long reading on parchment */
+  .loading { color: var(--muted); }
+  .fatal { margin: 24px auto; }
+  .badge:not(.ok):not(.part) { color: var(--text); }
   .doc { max-width: 860px; padding: 20px 30px 56px; }
   .doc h1 { font-size: 38px; line-height: 1.15; margin: 8px 0 18px; }
   .doc h2 { font-size: 29px; line-height: 1.2; margin: 34px 0 12px; }
@@ -241,7 +245,7 @@
     <div id="unitHead"></div>
     <div class="tabs" id="tabs"></div>
     <div class="content" id="content"></div>
-    <div class="resizer" id="resizer" title="Ziehen, um das Terminal größer oder kleiner zu machen"></div>
+    <div class="resizer" id="resizer" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="Terminal-Höhe (Pfeiltasten hoch/runter)" title="Ziehen oder Pfeiltasten: Terminal größer oder kleiner machen"></div>
     <div class="term" id="term">
       <div class="term-bar">
         <span>Terminal</span><span id="termState"></span><span class="spacer"></span>

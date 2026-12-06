@@ -329,7 +329,7 @@
           "rawSql": "SELECT SUM(kind = 'earthquake') AS quakes, SUM(kind = 'control') AS controls,\n       SUM(sky_computed = 0) AS pending\nFROM events"
         }
       ],
-      "description": "Events stored in the database. \"pending\" = waiting for planetary positions from the API.",
+      "description": "Events stored in the database. \"pending\" = waiting for Node-RED to calculate the planet positions (astronomy-engine).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1984,7 +1984,7 @@
     {
       "id": 3,
       "type": "geomap",
-      "title": "Earthquakes (time range, M ≥ $minmag): click a quake to see its sky",
+      "title": "Earthquakes (M ≥ $minmag)",
       "gridPos": {
         "x": 0,
         "y": 14,
@@ -2189,7 +2189,7 @@
     {
       "id": 9,
       "type": "volkovlabs-echarts-panel",
-      "title": "Solar system at the selected earthquake (click a planet)",
+      "title": "Solar system at the selected quake",
       "gridPos": {
         "x": 14,
         "y": 14,

@@ -59,11 +59,11 @@ function progressText(p) {
 }
 
 function badge(p) {
-  if (!p?.total) return '<span class="badge" title="Noch nicht geprüft">–</span>';
+  if (!p?.total) return '<span class="badge" title="Noch nicht geprüft" aria-label="noch nicht geprüft">–</span>';
   let cls = '';
   if (p.pass === p.total) cls = 'ok';
   else if (p.pass > 0) cls = 'part';
-  return `<span class="badge ${cls}" title="${progressText(p)}">${p.pass}/${p.total}</span>`;
+  return `<span class="badge ${cls}" title="${progressText(p)}" aria-label="${progressText(p)}">${p.pass}/${p.total}</span>`;
 }
 
 function inFilter(u) {
@@ -80,12 +80,16 @@ function navItem(unit, num, title, extra = {}) {
   if (S.view.unit === unit) cls.push('on');
   if (extra.dim) cls.push('dim');
   const tip = extra.title ? ` title="${esc(extra.title)}"` : '';
-  return `<button class="${cls.join(' ')}" data-unit="${unit ?? ''}"${tip}>`
+  const current = S.view.unit === unit ? ' aria-current="page"' : '';
+  return `<button class="${cls.join(' ')}" data-unit="${unit ?? ''}"${tip}${current}>`
     + `<span class="num">${num}</span><span class="t">${esc(title)}</span>${extra.badge ?? ''}</button>`;
 }
 
 function renderNav() {
-  for (const b of $('filter').children) b.classList.toggle('on', b.dataset.f === S.filter);
+  for (const b of $('filter').children) {
+    b.classList.toggle('on', b.dataset.f === S.filter);
+    b.setAttribute('aria-pressed', String(b.dataset.f === S.filter));
+  }
   let html = navItem(null, '≡', 'Übersicht') + navItem('@spick', '✎', 'Spickzettel') + '<div class="sep"></div>';
   for (const u of S.units.filter(inFilter)) {
     const reading = S.filter === 'fisi' && u.fisi === '○';
@@ -107,7 +111,8 @@ function tabButton([id, label]) {
   const dirtyFile = isDirty() ? `file:${S.editor.path.split('/')[1]}` : null;
   const dot = id === dirtyFile ? ' <span class="dot">●</span>' : '';
   const on = S.view.tab === id ? 'on' : '';
-  return `<button class="${on}" data-tab="${esc(id)}">${esc(label)}${dot}</button>`;
+  const current = on ? ' aria-current="true"' : '';
+  return `<button class="${on}" data-tab="${esc(id)}"${current}>${esc(label)}${dot}</button>`;
 }
 
 function renderHead() {
@@ -197,7 +202,7 @@ async function renderEditor(c, u, name) {
   c.innerHTML = `<div class="editor-bar"><span class="name">meine-uebungen/${esc(path)}</span><span class="state" id="edState"></span>
     <span class="spacer"></span>
     <button id="edReset" title="Ersetzt die Datei durch die leere Vorlage. Deine Version wird vorher gesichert.">Vorlage wiederherstellen</button>
-    <button id="edSave">Speichern (Strg+S)</button></div>
+    <button id="edSave">Speichern (Strg/Cmd+S)</button></div>
     <div class="editor"><div class="gutter" id="gutter"></div><div class="code-wrap">
     <pre class="code hl" id="hl" aria-hidden="true"></pre>
     <textarea class="code" id="ed" aria-label="Übungsdatei bearbeiten" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>`;
@@ -313,6 +318,9 @@ async function render() {
   renderNav();
   renderHead();
   const c = $('content');
+  // On a slow Pi the file takes a moment: say so instead of showing the old page as if frozen.
+  c.setAttribute('aria-busy', 'true');
+  const slow = setTimeout(() => { c.innerHTML = '<div class="doc"><p class="loading">Lädt …</p></div>'; }, 300);
   try {
     await renderContent(c);
     const target = S.view.anchor && document.getElementById(S.view.anchor);
@@ -321,6 +329,9 @@ async function render() {
     S.view.anchor = null;
   } catch (err) {
     c.innerHTML = `<div class="doc"><div class="note warn">${esc(err.message)}</div></div>`;
+  } finally {
+    clearTimeout(slow);
+    c.removeAttribute('aria-busy');
   }
 }
 
@@ -483,6 +494,15 @@ function setupResizer() {
     addEventListener('pointermove', move);
     addEventListener('pointerup', up);
   });
+  // Keyboard: focus the bar, then arrow up/down makes the terminal bigger/smaller.
+  $('resizer').addEventListener('keydown', (e) => {
+    const step = { ArrowUp: 20, ArrowDown: -20 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const h = Math.max(80, Math.min(window.innerHeight - 160, box.offsetHeight + step));
+    box.style.height = `${h}px`;
+    store.set('termHeight', h);
+  });
 }
 
 /**
@@ -551,7 +571,10 @@ function wire() {
 }
 
 function showFatal(html) {
-  document.body.innerHTML = `<p style="padding:24px">${html}</p>`;
+  // Keep the theme (body styles stay) and always say what to do next.
+  document.body.innerHTML = `<div class="doc fatal"><h1>Lern-Cockpit</h1><div class="note warn" role="alert">${html}</div>`
+    + '<p>Wenn das nicht hilft: im Terminalfenster des Lern-Cockpits Strg+C drücken und es neu starten '
+    + '(<code>npm run lernen:ui</code> oder das Lern-Cockpit-Programm). Dann die neue Adresse aus dem Fenster öffnen.</p></div>';
 }
 
 /** Warns when Node.js is missing or too old: the terminal needs it for node --test and npm. */

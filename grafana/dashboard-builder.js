@@ -187,7 +187,7 @@ const dashboard = {
   panels: [
     {
       id: 1, type: 'stat', title: 'Pipeline', gridPos: { x: 0, y: 0, w: 24, h: 4 }, datasource: DS, targets: [target(Q[7])],
-      description: 'Events stored in the database. "pending" = waiting for planetary positions from the API.',
+      description: 'Events stored in the database. "pending" = waiting for Node-RED to calculate the planet positions (astronomy-engine).',
       fieldConfig: { defaults: { color: { mode: 'fixed', fixedColor: 'text' } }, overrides: [
         { matcher: { id: 'byName', options: 'pending' }, properties: [{ id: 'thresholds', value: { mode: 'absolute', steps: [{ color: 'green', value: null }, { color: 'orange', value: 1 }] } }, { id: 'color', value: { mode: 'thresholds' } }] }] },
       options: { reduceOptions: { calcs: ['lastNotNull'], fields: '', values: false }, colorMode: 'value', graphMode: 'none', textMode: 'value_and_name', justifyMode: 'center', orientation: 'vertical' },
@@ -204,7 +204,7 @@ const dashboard = {
       } },
     },
     {
-      id: 3, type: 'geomap', title: 'Earthquakes (time range, M ≥ $minmag): click a quake to see its sky', gridPos: { x: 0, y: 14, w: 14, h: 14 }, datasource: DS,
+      id: 3, type: 'geomap', title: 'Earthquakes (M ≥ $minmag)', gridPos: { x: 0, y: 14, w: 14, h: 14 }, datasource: DS,
       targets: [target(Q[1]), { ...target(Q[8]), refId: 'B' }, { ...target(Q[10]), refId: 'C' }],
       description: 'Red dots: earthquakes. Blue lines: boundaries of the tectonic plates (PB2002, loaded by Node-RED). ' +
         'White ring: the quake shown in the sky panel above. Click a quake, then "Show the sky at this quake".',
@@ -247,7 +247,7 @@ const dashboard = {
       },
     },
     {
-      id: 9, type: ECHARTS_PLUGIN, title: 'Solar system at the selected earthquake (click a planet)', gridPos: { x: 14, y: 14, w: 10, h: 14 },
+      id: 9, type: ECHARTS_PLUGIN, title: 'Solar system at the selected quake', gridPos: { x: 14, y: 14, w: 10, h: 14 },
       datasource: DS, targets: [target(Q[11]), { ...target(Q[12]), refId: 'B' }],
       description: 'The planets around the Sun when the selected quake happened, seen from above (north up). ' +
         'Angle = longitude seen from the Sun. Not to scale: every orbit has its own ring; real distances in the tooltip. ' +
