@@ -1,7 +1,7 @@
 // Tests for personal tables (table prefix): node --test shared/
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { prefixFromName, normalizePrefix, withPrefix, tableNames } = require('./tables');
+const { prefixFromName, nameProblem, normalizePrefix, withPrefix, tableNames } = require('./tables');
 const { readAsset } = require('./assets');
 const { schemaStatements } = require('../setup-wizard/lib/db');
 const { buildFlowTab, buildFlowImport } = require('../node-red/flow-builder');
@@ -132,4 +132,12 @@ test('Grafana: every panel query reads the personal tables, plates stay shared',
   const legacy = JSON.stringify(buildDashboard().panels.flatMap((p) => (p.targets || []).map((t) => t.rawSql)));
   assert.match(legacy, /FROM events/);
   assert.doesNotMatch(legacy, /anna_/);
+});
+
+test('nameProblem: names without Latin letters must be spelled in Latin letters', () => {
+  assert.equal(nameProblem('Anna Müller'), '');
+  assert.equal(nameProblem('José'), '');
+  assert.match(nameProblem('Ольга'), /lateinischen Buchstaben/);
+  assert.match(nameProblem('李雷'), /lateinischen Buchstaben/);
+  assert.match(nameProblem('   '), /Namen eintragen/);
 });

@@ -375,6 +375,8 @@ function prefixFromName(name) {
   if (!/^[a-z]/.test(p)) p = `t${p}`.slice(0, 23);
   return `${p}_`;
 }
+// Same rule and text as nameProblem() in shared/tables.js (Pascal's decision 5).
+const LATIN_NAME = 'Bitte deinen Namen in lateinischen Buchstaben eintragen (z. B. „Olga“ statt „Ольга“). Daraus entstehen deine eigenen Tabellen und dein Dashboard.';
 const prefixEl = $('db-tablePrefix');
 prefixEl.dataset.manual = prefixEl.value !== prefixFromName($('owner').value) ? '1' : '';
 function showPrefix() {
@@ -483,6 +485,7 @@ function config() {
 }
 function missing(section, c) {
   if (!c.owner) return 'Bitte ganz oben deinen Namen eintragen.';
+  if (!prefixFromName(c.owner)) return LATIN_NAME;
   if (section === 'nodered' && !$('nodered-port').value.trim()) return 'Bitte den Port deines Node-RED eintragen (oder unten „Mein Node-RED finden“).';
   if (section === 'db') {
     if (!c.db.password && !c.db.user) return 'Bitte die Anmeldung an der Datenbank eintragen (Benutzer und Passwort).';
@@ -827,6 +830,7 @@ let flowFile = null;
 $('flow-make').addEventListener('click', async () => {
   const c = config();
   if (!c.owner) { show('msg-flow', 'err', 'Bitte ganz oben deinen Namen eintragen.'); return; }
+  if (!prefixFromName(c.owner)) { show('msg-flow', 'err', LATIN_NAME); return; }
   if (!c.db.host || !c.db.database) { show('msg-flow', 'err', 'Bitte oben bei der Datenbank Adresse und Datenbankname eintragen.'); return; }
   try {
     const r = await (await api('/api/flow', { db: c.db, owner: c.owner })).json();

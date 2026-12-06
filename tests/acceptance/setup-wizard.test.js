@@ -58,8 +58,26 @@ test('setup wizard: page, own tables, flow export, quit', async (t) => {
   }
 });
 
-// BUG-4: names without Latin letters give an empty prefix, which silently means the shared tables.
-test('a pupil with a non-Latin name still gets own tables', { todo: 'BUG-4 (docs/qa/nightly-qa.md)' }, () => {
-  assert.notEqual(prefixFromName('Ольга'), '');
-  assert.notEqual(prefixFromName('李雷'), '');
+// BUG-4 (Pascal's decision 5): a name without Latin letters would silently mean the shared tables.
+// The wizard refuses it and asks for a Latin spelling, so nobody writes into the shared tables by accident.
+test('a non-Latin name is refused with a request for a Latin spelling', async () => {
+  const { child, match } = await startProgram('setup-wizard/server.js',
+    { SETUP_NO_BROWSER: '1', SETUP_PORT: String(testPort(5)) }, /http:\/\/127\.0\.0\.1:(\d+)\/\?t=([a-f0-9]+)/);
+  try {
+    const call = async (p, body) => (await fetch(`http://127.0.0.1:${match[1]}${p}`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-setup-token': match[2] }, body: JSON.stringify(body),
+    })).text();
+    const db = { host: '127.0.0.1', database: 'planeten_erdbeben', tablePrefix: '' };
+    for (const owner of ['Ольга', '李雷']) {
+      const flow = JSON.parse(await call('/api/flow', { db, owner }));
+      assert.equal(flow.ok, false, owner);
+      assert.match(flow.message, /lateinischen Buchstaben/);
+      const install = await call('/api/install', { owner, steps: { db: true }, db });
+      assert.match(install, /"type":"error".*lateinischen Buchstaben/, owner);
+      assert.doesNotMatch(install, /"type":"step"/, `${owner}: nothing may start`);
+    }
+    assert.equal(JSON.parse(await call('/api/flow', { db, owner: 'Olga' })).ok, true, 'Latin spelling works');
+  } finally {
+    child.kill();
+  }
 });
