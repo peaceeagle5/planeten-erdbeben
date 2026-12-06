@@ -5,6 +5,11 @@
 // REPLACE keeps it idempotent if an event is ever processed twice.
 // TABLE_PREFIX: set on the tab (double-click the tab), e.g. "anna_" -> table anna_body_positions.
 const T = env.get('TABLE_PREFIX') || '';
+// The prefix goes straight into SQL, so check it here too (same rule as shared/tables.js).
+if (T && !/^[a-z][a-z0-9_]{0,23}_$/.test(T)) {
+  node.error(`TABLE_PREFIX "${T}" ist ungültig: nur a-z, 0-9 und _, mit Buchstabe vorne und _ am Ende (z. B. anna_).`);
+  return null;
+}
 const ev = msg.event;
 let sky;
 try {

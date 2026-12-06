@@ -418,7 +418,8 @@ function refusal(name, command) {
     return `${name}: Dieser Befehl ist im Lern-Cockpit nicht verfügbar. "hilfe" zeigt, was geht.\n`
       + 'Für alles andere: das normale Terminal (PowerShell, Terminal) im Ordner meine-uebungen öffnen.\n';
   }
-  if (/[;&|<>`]|\$\(/.test(command)) return 'Bitte nur einen Befehl pro Zeile – ; & | < > sind hier nicht erlaubt.\n';
+  // Real protection is the token; this filter only keeps pupils to one plain command per line.
+  if (/[;&|<>`\r\n]|\$\(/.test(command)) return 'Bitte nur einen Befehl pro Zeile – ; & | < > sind hier nicht erlaubt.\n';
   if (child) return 'Es läuft schon ein Befehl. Strg+C bricht ihn ab.\n';
   return null;
 }
@@ -595,8 +596,18 @@ const ROUTES = {
   'POST /api/complete': async ({ req }) => ({ matches: complete((await readBody(req)).word) }),
 };
 
+/** True if the request is addressed to this local server (protects against DNS rebinding, like the setup wizard). */
+function isLocalHost(req) {
+  const port = req.socket.localPort;
+  return req.headers.host === `127.0.0.1:${port}` || req.headers.host === `localhost:${port}`;
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
+  if (!isLocalHost(req)) {
+    sendJson(res, 403, { error: 'forbidden' });
+    return;
+  }
   const asset = req.method === 'GET' && UI_ASSETS[url.pathname];
   if (asset) {
     res.writeHead(200, { 'Content-Type': `${asset[1]}; charset=utf-8`, 'Cache-Control': 'no-store' });

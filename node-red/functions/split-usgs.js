@@ -6,6 +6,11 @@ const CONTROL_WINDOW_MS = 2 * 365.25 * 24 * 3600 * 1000;
 const toSql = (ms) => new Date(ms).toISOString().replace('T', ' ').replace('Z', '');
 // TABLE_PREFIX: set on the tab (double-click the tab), e.g. "anna_" -> table anna_events.
 const T = env.get('TABLE_PREFIX') || '';
+// The prefix goes straight into SQL, so check it here too (same rule as shared/tables.js).
+if (T && !/^[a-z][a-z0-9_]{0,23}_$/.test(T)) {
+  node.error(`TABLE_PREFIX "${T}" ist ungültig: nur a-z, 0-9 und _, mit Buchstabe vorne und _ am Ende (z. B. anna_).`);
+  return null;
+}
 const SQL = `INSERT IGNORE INTO ${T}events ` +
   '(kind, source_id, paired_with, time_utc, latitude, longitude, depth_km, magnitude, place) ' +
   'VALUES (?,?,?,?,?,?,?,?,?)';

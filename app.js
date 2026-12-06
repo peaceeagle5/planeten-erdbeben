@@ -30,7 +30,8 @@ function send(res, status, body) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  // Fixed base: a broken Host header must not crash the server (new URL would throw).
+  const url = new URL(req.url, 'http://localhost');
 
   if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
 

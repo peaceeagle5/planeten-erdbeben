@@ -17,7 +17,7 @@ function send(res, status, data) {
 }
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const url = new URL(req.url, 'http://localhost'); // feste Basis: ein kaputter Host-Header darf den Server nicht abstürzen lassen
 
   if (url.pathname === '/foods') {
     // TODO 1: Wenn ?maxCalories=... angegeben ist, nur Lebensmittel mit weniger Kalorien zurückgeben
