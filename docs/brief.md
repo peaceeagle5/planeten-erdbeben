@@ -22,7 +22,7 @@ statistical baseline, and use the project to teach a whole IoT/data pipeline
 - [x] Grafana dashboard: world map with plates, sky panel, solar system view (Business Charts),
       "View" switch in Grafana 13
 - [x] Correlation finder (dashboard + `npm run korrelation`): declustering, corrected p-values,
-      cross-check on the second half, refuses unfair comparisons
+      cross-check on the second half, warns about unfair comparisons (`--suche` skips them)
 - [x] Setup wizard (Windows/Linux/macOS executables): configures DB, Node-RED and Grafana over the network
 - [x] Per-person table prefix (`anna_mueller_events` …), shared plates
 - [x] Local Docker environment (MariaDB, Node-RED, Grafana)

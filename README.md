@@ -25,7 +25,9 @@ for example on a Raspberry Pi at `192.168.100.133`. Nothing has to be installed 
 
 *The whole process on one page (in German). Vector version: [Setup-Ablauf.svg](praesentation/Setup-Ablauf.svg).*
 
-1. Start the program for your system from `dist/`:
+1. Download the program for your system from the latest
+   [GitHub release](https://github.com/peaceeagle5/planeten-erdbeben/releases/latest) and start it.
+   (`dist/` is not in the repository. To build the programs yourself, see "Building the programs" below.)
    - Windows: `planeten-erdbeben-setup-windows-x64.exe` (double-click; on the first start
      Windows SmartScreen may warn about an unknown publisher: "More info" > "Run anyway")
    - Linux (PC): `planeten-erdbeben-setup-linux-x64`, Linux (Raspberry Pi 64-bit): `planeten-erdbeben-setup-linux-arm64`
@@ -44,6 +46,9 @@ for example on a Raspberry Pi at `192.168.100.133`. Nothing has to be installed 
      [shared/schema-spec.js](shared/schema-spec.js)), or **copy and paste** the ready SQL.
    - **"Wie?"** (Node-RED card): set up automatically, or **export the flow as JSON** (with your database address
      and prefix, without passwords) and import it in the Node-RED editor yourself.
+   - When you write the tables yourself, columns for decimal values (coordinates, angles, distances) must keep
+     their decimals: `DOUBLE`, or `DECIMAL` with decimal places such as `DECIMAL(9,6)`. The check reports
+     `INT` or `DECIMAL(x,0)` there as an error, because the values would be silently rounded.
 
    Click **Verbindung testen** for each part, then **Alles einrichten**.
 3. The wizard then
@@ -56,7 +61,9 @@ for example on a Raspberry Pi at `192.168.100.133`. Nothing has to be installed 
    - waits until the first earthquakes arrive with computed positions.
 4. On the last page you can load older years of earthquakes (backfill) and watch the counters.
 
-Each part can be switched off. Running the wizard again is safe.
+Each part can be switched off. Running the wizard again is safe. It also repairs events that were marked
+as computed although no positions were saved (an earlier write failed): they are queued again, and Node-RED
+computes them on its next runs.
 
 Several people on one Pi:
 - The wizard writes "Eingerichtet von: <name>" into the Node-RED tab. If someone else's name is already there
@@ -68,8 +75,8 @@ Several people on one Pi:
 - **Looking for correlations:** the "Correlation finder" panels at the bottom compare a Moon position (phase,
   height above the quake region, distance) between quakes and control events, with or without aftershocks.
   `npm run korrelation` does the same for every metric and body, with corrected p-values, a cross-check on
-  the second half of the data, and a refusal where the stored controls are no fair baseline
-  ([src/correlation.js](src/correlation.js), learning unit 11).
+  the second half of the data, and a warning where the stored controls are no fair baseline
+  ([src/correlation.js](src/correlation.js), learning unit 11; options under "Correlations in the terminal").
 - Grafana **Admins** get their own data source. **Editors** cannot create data sources; they choose an
   existing one. So the teacher runs the wizard once with an admin account, and pupils then pick
   that data source. Viewers cannot create dashboards.
@@ -112,9 +119,9 @@ npm run lernen:ui                         # run the Lern-Cockpit from source ins
 |---|---|
 | `src/planets.js` | The calculation (astronomy-engine): positions seen from the quake location and from the Sun. Used by the API and copied into the Node-RED flow. |
 | `src/correlation.js` | Correlation finder: quakes vs. control events per bin, declustering, corrected p-values, fairness check. `npm run korrelation` ([tools/korrelation.js](tools/korrelation.js)) |
-| `app.js` | Optional HTTP API: `GET /api/sky?lat=&lon=&date=` (port 3001; Grafana uses 3000). `npm run api` |
+| `app.js` | Optional HTTP API: `GET /api/sky?lat=&lon=&date=` (port 3001; Grafana uses 3000). `npm run api`. See "Optional planet API" below |
 | `db/schema.sql` | Tables: `events` (quakes + control events), `body_positions` (incl. `helio_lon_deg`, `helio_dist_au`), `aspects`, shared `plates`, `plate_points`. The wizard creates the first three per person with a prefix ([shared/tables.js](shared/tables.js)) |
-| `node-red/flow-builder.js` | Builds the Node-RED tab from `node-red/functions/*.js`. `npm run flow-import` writes `flow-import.json` for Menu > Import |
+| `node-red/flow-builder.js` | Builds the Node-RED tab from `node-red/functions/*.js`. `npm run flow-import` writes `flow-import.json` for Menu > Import. Its DB host is `127.0.0.1:3306`: in the Docker environment change it to `mariadb:3306` in the MySQL config node (inside the Node-RED container, `127.0.0.1` is the container itself) |
 | `grafana/queries.sql` | All panel queries. `grafana/dashboard-builder.js` turns them into the dashboard (`npm run dashboard`) |
 | `grafana/solar-system.echarts.js` | Drawing code of the solar system panel (Business Charts / Apache ECharts) |
 | `grafana/dynamic-layout.js` | Rows with show/hide rules for the "View" switch (dashboard schema v2, Grafana 13) |
@@ -124,6 +131,71 @@ npm run lernen:ui                         # run the Lern-Cockpit from source ins
 
 After changing a function, a query or `src/planets.js`, run the wizard again (or rebuild the programs) to
 update Node-RED and Grafana.
+
+## Checks
+
+```
+npm install
+make check
+```
+
+`make check` runs ESLint, the unit tests, the acceptance tests in `tests/acceptance/` (no database or
+internet needed), and the learning units with their model solutions (`LOESUNG=1 npm run lernen`). The
+learning units need the database from `docker compose up -d`. CI (`.github/workflows/checks.yml`) runs the
+same gate on every push.
+
+## Correlations in the terminal
+
+`npm run korrelation` reads the computed events (database login from `.env`, like the learning units).
+Options come after `--`:
+
+```
+npm run korrelation                                              # Moon phase, 30° bins, all quakes
+npm run korrelation -- --metrik altitude --koerper Moon --minmag 4,5
+npm run korrelation -- --suche --minmag 5                        # try every metric and body
+```
+
+| Option | Meaning |
+|---|---|
+| `--metrik <name>` | `moon-phase` (default), `altitude`, `sun-angle`, `dist-earth`, `dist-sun` |
+| `--koerper <name>` | `Moon` (default), `Sun`, `Mercury`, `Venus`, `Mars`, `Jupiter`, `Saturn`, `Uranus`, `Neptune`, `Pluto` (English, case-sensitive) |
+| `--schritt <deg>` | Bin width in degrees, 1–180 (default 30) |
+| `--minmag <M>` | Minimum magnitude, 0–10 (default 0). A German comma works: `4,5` |
+| `--praefix <p>` | Use your own tables, e.g. `anna_` |
+| `--suche` | Try all metrics and bodies, show the best hits |
+| `--mit-nachbeben` | Keep aftershocks (no declustering) |
+
+An unknown or misspelled option, a missing value, or a value out of range stops with a message and exit
+code 1 (e.g. `Unbekannte Option "--minmg"`). If quakes or control events have no values (not computed yet,
+or `--minmag` too high), it prints "⚠ Kein Vergleich möglich" instead of a table. For a comparison without a
+fair baseline (slow planets, see "Reading the results") a single run prints "⚠ Nicht aussagekräftig" and
+then still shows the table; only `--suche` leaves those combinations out.
+
+## Optional planet API
+
+`npm run api` starts a small HTTP server on port 3001 (`PORT=3011 node app.js` for another port). It
+listens on **all network interfaces**, not only on this computer, so anyone on the same network can reach it.
+
+| Request | Answer |
+|---|---|
+| `GET /api/sky?lat=52.52&lon=13.405&date=2026-11-19T18:00:00Z` | 200, positions of Sun, Moon and planets |
+| `GET /health` | 200, `{"status": "ok"}` |
+| any other path | 404. A method other than GET: 405 |
+
+- `lat` (−90…90) and `lon` (−180…180) are required. Optional: `elevation` (−500…10000 m, default 0) and
+  `orb` (0…15°, default 8). Only plain decimal numbers count: a blank value is "missing", `0x10` or `1e3`
+  is invalid.
+- `date` is ISO 8601: `2026-11-19`, `2026-11-19T18:00`, `2026-11-19T18:00:00Z`, or with a zone like
+  `+01:00`. Without `date` the API uses the current time. The day must exist (`2026-02-30` is refused), and
+  the year must be between 1600 and 2500, because the calculation gets very slow far from today.
+- Bad input gives **400** with a message, for example:
+
+  ```
+  $ curl "http://localhost:3001/api/sky?lat=0&lon=0&date=12345"
+  {
+    "error": "Invalid date: use ISO 8601, e.g. 2026-11-19T18:00:00Z"
+  }
+  ```
 
 ## Local development setup on this Mac
 
@@ -158,7 +230,8 @@ Since 2026-11-19 this Mac uses the same Docker environment as the pupils ([compo
   (default: a quake drops out if a stronger one was within 3 days and 300 km).
 - The control events lie in the 2 years before each quake. That is a fair baseline only for things that repeat
   many times in that time (the Moon). For slow planets quakes and controls see different years, so any
-  difference says nothing; `npm run korrelation` refuses those comparisons.
+  difference says nothing. `npm run korrelation` warns about those comparisons ("⚠ Nicht aussagekräftig")
+  but still prints the table; only `--suche` leaves them out.
 - The physically plausible link is **tides** (Sun + Moon). Published studies find small effects of
   tidal stress on quake timing. Moon phase, Moon distance and Moon altitude are the most promising
   variables. Tidal forces from the planets are many orders of magnitude weaker.

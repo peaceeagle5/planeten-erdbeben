@@ -129,4 +129,5 @@ if (require.main === module) {
   const flow = buildFlowImport({ dbHost: '127.0.0.1', dbPort: 3306, dbName: 'planeten_erdbeben' });
   fs.writeFileSync(out, JSON.stringify(flow, null, 2) + '\n');
   console.log(`Wrote ${out} (${flow.length} nodes). Enter the DB login in the MySQL config node after import.`);
+  console.log('Database host in the export is 127.0.0.1:3306. With the Docker setup (Node-RED in a container) change it to mariadb:3306.');
 }

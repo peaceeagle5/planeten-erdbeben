@@ -89,7 +89,8 @@ Im Browser öffnet sich der Setup-Assistent:
    Wer üben möchte: bei der Datenbank „Tabellen: **selbst schreiben**“ oder „**kopieren und einfügen**“ wählen, und
    bei Node-RED „**Flow als JSON exportieren**“, dann selbst importieren (Lerneinheiten 06 und 07).
 4. Unten bei **„Ältere Erdbeben laden“** das Jahr **2025** wählen und auf **„Erdbeben laden“** klicken.
-   Nach ein paar Minuten zeigen die Zähler rund 1500 Erdbeben.
+   Nach etwa 7–8 Minuten zeigen die Zähler rund 2100 Erdbeben (Stärke 5 und mehr; dazu genauso viele
+   Kontroll-Events).
 5. **„Setup beenden“**.
 
 Jetzt kannst du öffnen:

@@ -195,9 +195,9 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> fetched: from USGS (quake) or generated (control)
     fetched --> pending: stored, sky_computed = 0
-    pending --> computed: positions + aspects written, sky_computed = 1
-    pending --> pending: calculation failed, retried next minute
-    computed --> pending: wizard added new columns (recompute)
+    pending --> computed: all positions + aspects written, sky_computed = 1
+    pending --> pending: calculation or write failed, retried next minute
+    computed --> pending: wizard rerun (new columns, or marked done without positions)
     computed --> [*]
 ```
 
@@ -206,7 +206,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> compare: quakes vs. controls per bin
-    compare --> refused: slow planet, controls see other years
+    compare --> warned: slow planet, controls see other years (single run warns, --suche skips)
     compare --> declustered: drop aftershocks (3 days, 300 km)
     declustered --> tested: p-values corrected for many tests
     tested --> chance: not significant

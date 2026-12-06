@@ -106,7 +106,7 @@ Der Effekt verschwindet vollständig.
    prüfe: Bleibt es bei „nicht auffällig“?
 3. Der **Korrelations-Finder** macht alles auf einmal: beliebige Winkel und Abstände, Nachbeben nach Zeit und
    Ort entfernen (≤ 3 Tage, ≤ 300 km), p-Werte mit Korrektur für viele Tests, Gegenprobe in der zweiten
-   Hälfte der Daten, und er weigert sich bei unfairen Vergleichen:
+   Hälfte der Daten, und er warnt bei unfairen Vergleichen („⚠ Nicht aussagekräftig“; `--suche` lässt sie weg):
    ```
    npm run korrelation -- --minmag 5                                   # Mondphase in 30°-Schritten
    npm run korrelation -- --metrik sun-angle --koerper Moon --schritt 15
