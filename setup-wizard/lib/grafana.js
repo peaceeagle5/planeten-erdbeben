@@ -6,7 +6,11 @@ const { baseUrl } = require('./nodered');
 const { toSwitchingLayout } = require('../../grafana/dynamic-layout');
 
 // NFKD splits 'ü' into 'u' + combining diaeresis; the second replace drops the diaeresis
-const slug = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 28).replace(/^-|-$/g, '') || 'user';
+// ä/ö/ü/ß are written out like in the table prefix (Müller -> mueller), so "Müller" and "Muller"
+// get different dashboards instead of overwriting each other (Pascal, 2026-12-06).
+const slug = (s) => String(s || '').toLowerCase()
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 28).replace(/^-|-$/g, '') || 'user';
 
 async function call(cfg, method, path, body) {
   const url = baseUrl(cfg.url);
@@ -202,4 +206,4 @@ async function enableViewSwitch(cfg, uid, log) {
   }
 }
 
-module.exports = { testGrafana, setupGrafana, ensureEchartsPlugin, whoAmI, enableViewSwitch };
+module.exports = { slug, testGrafana, setupGrafana, ensureEchartsPlugin, whoAmI, enableViewSwitch };
