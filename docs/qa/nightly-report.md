@@ -31,7 +31,7 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 2. Grafana DB user: **keep** read and write.
 3. Backfill: **done**, M4.5+ for all, like the live feed (about 8500 quakes per year, ~30 min on the Pi).
 4. Umlauts in ids: **done**, Müller → mueller (Müller and Muller no longer collide; Müller and Mueller share one). Existing umlaut users get a new dashboard id after rerunning the wizard.
-5. Empty prefix for non-Latin names: explained; suggested fix is that the wizard asks for a Latin spelling. **Waiting for Pascal's ok.**
+5. **Done:** a name without Latin letters (Ольга) is refused; the wizard asks for a Latin spelling (Olga), in the page and on the server.
 6. **Done:** backfill for the running year (2026), dashboard in German, `npm run node-red` removed. Proxy scripts keep admin rights (needed).
 7. **Done:** a time without a zone counts as UTC.
 8. **Done:** cockpit editor keeps Tab for indenting; Esc then Tab leaves it, with a visible hint and the reason (WCAG 2.1.2).
@@ -41,6 +41,7 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 - Terminal colours: **done**, all ≥ 4.5:1.
 
 ## Still open (not done)
-- Decisions 1 and 5 (see above).
+- Decision 1 (teacher).
+- Reviewer round: two bugs from my own edits were caught and fixed (cockpit page cut off by the terminal-colour edit; wizard backfill year list empty). New tests now guard both.
 - The local Node-RED now runs the fixed flow (wizard rerun on local Docker, shared tables, 2313 quakes). My first rerun accidentally used the name-based prefix and created empty `pascal_events`, `pascal_body_positions`, `pascal_aspects` (26 test events). They are unused; delete them? (needs Pascal's ok)
 - The Pi still runs the old flow and dashboard until the wizard is rerun there.
