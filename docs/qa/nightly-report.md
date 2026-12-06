@@ -2,7 +2,9 @@
 
 Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 `docs/security/review-nightly.md`, `docs/design/nightly-ui-review.md`.
-`make check` is green: lint, about 100 unit and acceptance tests, 159 learning-unit tests.
+`make check` is green: lint, about 105 unit and acceptance tests, 159 learning-unit tests.
+
+**Verdicts:** reviewer APPROVED · QA PASSED · designer APPROVED · DOCS APPROVED · security: all code fixes confirmed, the rest waits on decision 1 below.
 
 ## Fixed (each one reproduced, then verified)
 - CI: `checks.yml` tried to install Python, so it would have failed on every push. `make check` now runs ESLint and all JS tests.
@@ -15,6 +17,9 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 - Security: the cockpit checks the Host header, blocks newlines in the terminal, and its file viewer is hardened (`.ENV`, backup/, symlinks). Workflow tokens are least privilege. `mysql2` moved to dependencies. `npm audit` shows 0.
 - UI: the cockpit works at phone width and in short windows. The wizard never hangs on "bitte warten" (click-tested; the old version hung). Contrast is ≥ 4.5:1 (values recalculated; two of the suggested colours would still have failed). Field edges and labels are visible, focus frames show, messages are announced to screen readers.
 - Unit 06: student and solution queries run on one snapshot, so there are no false failures while Node-RED is writing.
+- Planet API and the unit-03 sample server: a broken request path (`GET //[x`) stopped the process. Now it answers 400 and keeps running (+test).
+- Re-review round: the cockpit file viewer is a real dialog (focus, Esc, page behind locked), switched-off wizard cards are skipped by Tab, the Grafana sky panel uses theme colours (checked in light and dark), the focus ring is ≥ 4.7:1, wizard messages are live regions, failed install steps always turn red, `korrelation` options need `--` and a value, `--help` works, the cockpit no longer shows `node-red/data/` (where secrets go once set).
+- Docs: README and ERSTE-SCHRITTE match the code (releases instead of `dist/`, ~2100 quakes, warns instead of refuses, `mariadb` host in Docker, planet API rules). New CHANGELOG. A note on decision 008.
 
 ## Your decisions (not changed)
 1. **HIGH:** a Node-RED on the Pi without a login lets anyone on the class network run commands. Protect it with `adminAuth`? Should the wizard warn?
@@ -23,10 +28,12 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 4. Data source and dashboard ids per Grafana login or name can overwrite each other (Müller/Muller, non-Latin names → `pe-user`). Change them to use the table prefix? That needs a migration on the Pi.
 5. Non-Latin names get an empty prefix, which silently means the shared tables (acceptance test still marked todo).
 6. The backfill can't load the current year. The dashboard is in English. `npm run node-red` doesn't work (remove it?). The proxy scripts run `npm` as admin.
-7. Docs (for the documenter): `dist/` is git-ignored, "rund 1500 Beben" is really ~2100, the README says korrelation "refuses" unfair comparisons, the Docker host must be `mariadb`.
+7. The planet API reads `date=2026-12-06T12:00` (no time zone) as the server's local time, but `date=2026-12-06` as UTC. Always use UTC?
+8. The cockpit editor catches Tab (Shift+Tab gets out). Add Esc-then-Tab as a way out?
+9. The planet API listens on all interfaces (now written in the README). Bind it to 127.0.0.1? That would break the Docker exercise in unit 12.
 
 ## Still open (not done)
-- The documenter, teacher and the re-review rounds haven't run yet.
-- Designer polish items 8, 9, 10 and the rest (modal dialog, keyboard on switched-off cards, Grafana light theme).
-- The redeployed flow isn't in the local Node-RED yet: rerun the wizard to apply the compute-sky fix.
-- Note: one test run started the setup wizard without `SETUP_NO_BROWSER`, so a stale browser tab may be open.
+- The teacher's lesson on this review is being written (see `learn/`).
+- The local Node-RED still runs the old flow: rerun the wizard to apply the compute-sky fix. I didn't redeploy it at night.
+- Small design polish: the neutral cockpit badge is 4.48:1, and some terminal colours in light mode are below 4.5:1.
+- Note: one test run started the setup wizard without `SETUP_NO_BROWSER`, so a stale browser tab may be open on the Mac.
