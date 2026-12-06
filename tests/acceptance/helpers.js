@@ -42,6 +42,13 @@ function runProgram(script, args, timeoutMs = 20000) {
 }
 
 /** A free-ish high port per test file, so parallel test files do not collide. */
-const testPort = (offset) => 18700 + offset + (process.pid % 50) * 4;
+// Each test file (its own process) gets a block of PORT_BLOCK ports, chosen by its pid. Offsets must stay
+// inside the block: with blocks of 4 and offset 5, one file's port was the next file's offset 1 (CI clash
+// on 18745). Every test uses its own offset (0..9), so even two files in the same block never share a port.
+const PORT_BLOCK = 10;
+function testPort(offset) {
+  if (!Number.isInteger(offset) || offset < 0 || offset >= PORT_BLOCK) throw new Error(`testPort offset 0..${PORT_BLOCK - 1}`);
+  return 18700 + offset + (process.pid % 50) * PORT_BLOCK;
+}
 
 module.exports = { ROOT, startProgram, runProgram, testPort };
