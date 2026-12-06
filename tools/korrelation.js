@@ -43,7 +43,8 @@ function args(argv) {
   }
   o.schritt = Number(o.schritt);
   const mag = String(o.minmag).trim().replace(',', '.'); // deutsches Komma erlauben: 4,5
-  o.minmag = mag === '' ? NaN : Number(mag);
+  // Only plain decimals: Number() would also read '0x5' as 5 and '1e0' as 1.
+  o.minmag = /^\d+(\.\d+)?$/.test(mag) ? Number(mag) : NaN;
   if (!c.METRICS[o.metrik]) throw new Error(`Unbekannte Metrik "${o.metrik}". Möglich: ${Object.keys(c.METRICS).join(', ')}`);
   if (!c.BODIES.includes(o.koerper)) throw new Error(`Unbekannter Körper "${o.koerper}". Möglich: ${c.BODIES.join(', ')}`);
   if (!(o.schritt >= 1 && o.schritt <= 180)) throw new Error('--schritt muss zwischen 1 und 180 liegen.');

@@ -6,7 +6,7 @@ import globals from 'globals';
 export default [
   {
     // Built files, copies and the students' own practice folders are not checked.
-    ignores: ['node_modules/', 'dist/', 'backup/', '*-uebungen/', 'node-red/data/', 'praesentation/'],
+    ignores: ['node_modules/', '.venv/', 'venv/', 'dist/', 'backup/', '*-uebungen/', 'node-red/data/', 'praesentation/'],
   },
   js.configs.recommended,
   {

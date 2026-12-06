@@ -1,6 +1,8 @@
 # Senior Coder checks – stack-aware: each part only runs if that stack exists.
 .PHONY: install check check-js check-python check-rust audit learn learn-check
 
+# Python for the learn/ exercises: the project's .venv if it exists (it has pytest), else python3.
+PYTHON ?= $(if $(wildcard .venv/bin/python),$(CURDIR)/.venv/bin/python,python3)
 PY_EXCLUDE = ./tests,./.venv,./venv,./learn
 
 install:
@@ -40,11 +42,11 @@ audit:
 # Learning exercises (not part of check – they start unsolved on purpose)
 learn:
 	@for d in learn/exercises/*/; do [ -d "$$d" ] || continue; \
-		echo "── $$d"; (cd "$$d" && python3 -m pytest -q -p no:cacheprovider -o addopts="" test_exercise.py) || true; \
+		echo "── $$d"; (cd "$$d" && $(PYTHON) -m pytest -q -p no:cacheprovider -o addopts="" test_exercise.py) || true; \
 	done
 
 learn-check:
 	@for d in learn/exercises/*/; do [ -d "$$d" ] || continue; \
-		echo "── $$d"; (cd "$$d" && SOLUTION=1 python3 -m pytest -q -p no:cacheprovider -o addopts="" test_exercise.py) || exit 1; \
+		echo "── $$d"; (cd "$$d" && SOLUTION=1 $(PYTHON) -m pytest -q -p no:cacheprovider -o addopts="" test_exercise.py) || exit 1; \
 	done
 	@echo "✅ All solutions pass"

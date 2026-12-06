@@ -21,6 +21,9 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 - Re-review round: the cockpit file viewer is a real dialog (focus, Esc, page behind locked), switched-off wizard cards are skipped by Tab, the Grafana sky panel uses theme colours (checked in light and dark), the focus ring is ≥ 4.7:1, wizard messages are live regions, failed install steps always turn red, `korrelation` options need `--` and a value, `--help` works, the cockpit no longer shows `node-red/data/` (where secrets go once set).
 - Docs: README and ERSTE-SCHRITTE match the code (releases instead of `dist/`, ~2100 quakes, warns instead of refuses, `mariadb` host in Docker, planet API rules). New CHANGELOG. A note on decision 008.
 
+- Lesson: `learn/lessons/01-defensiv-programmieren.md` with 3 Python exercises (a crash from one request, strict input checks, "marked done although the write failed"). Solutions pass `make learn-check` (27 tests). The Makefile uses the project's `.venv` (has pytest), and CI now installs pytest. Before this, CI's `learn-check` only passed because `learn/exercises/` was empty.
+- `korrelation --minmag` takes plain decimals only (`0x5` and `1e0` were read as numbers).
+
 ## Your decisions (not changed)
 1. **HIGH:** a Node-RED on the Pi without a login lets anyone on the class network run commands. Protect it with `adminAuth`? Should the wizard warn?
 2. Grafana uses a database user that can write. Switch it to a read-only user? The teacher's admin password goes over plain HTTP: use a token instead?
@@ -30,10 +33,10 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 6. The backfill can't load the current year. The dashboard is in English. `npm run node-red` doesn't work (remove it?). The proxy scripts run `npm` as admin.
 7. The planet API reads `date=2026-12-06T12:00` (no time zone) as the server's local time, but `date=2026-12-06` as UTC. Always use UTC?
 8. The cockpit editor catches Tab (Shift+Tab gets out). Add Esc-then-Tab as a way out?
+10. The lesson is in German, and its exercises are Python, while the `lernen/` course is JavaScript. Keep Python, or switch the exercises to JS (the teacher described the Makefile change)?
 9. The planet API listens on all interfaces (now written in the README). Bind it to 127.0.0.1? That would break the Docker exercise in unit 12.
 
 ## Still open (not done)
-- The teacher's lesson on this review is being written (see `learn/`).
 - The local Node-RED still runs the old flow: rerun the wizard to apply the compute-sky fix. I didn't redeploy it at night.
 - Small design polish: the neutral cockpit badge is 4.48:1, and some terminal colours in light mode are below 4.5:1.
 - Note: one test run started the setup wizard without `SETUP_NO_BROWSER`, so a stale browser tab may be open on the Mac.

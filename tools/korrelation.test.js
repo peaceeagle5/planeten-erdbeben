@@ -26,3 +26,9 @@ test('--help is a request, not an error', () => {
   assert.equal(args(['--help']).hilfe, true);
   assert.equal(args(['-h']).hilfe, true);
 });
+
+test('--minmag only takes plain decimals', () => {
+  for (const bad of ['0x5', '1e0', '5abc', '-1']) assert.throws(() => args(['--minmag', bad]), /--minmag/, bad);
+  assert.equal(args(['--minmag', '4,5']).minmag, 4.5);
+  assert.equal(args(['--minmag', ' 5 ']).minmag, 5);
+});
