@@ -165,6 +165,12 @@ async function handle(req, res) {
     return sendJson(res, 403, { error: 'forbidden' });
   }
 
+  // The Lern-Cockpit's fonts (embedded, so the setup works offline). Not secret: no token needed.
+  if (req.method === 'GET' && url.pathname === '/fonts.css') {
+    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'max-age=86400' });
+    return res.end(readAsset('lern-cockpit/ui/fonts.css'));
+  }
+
   if (req.method === 'GET' && url.pathname === '/') {
     if (url.searchParams.get('t') !== TOKEN) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });

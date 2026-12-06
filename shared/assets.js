@@ -37,6 +37,7 @@ const ASSET_FILES = [
   'node-red/functions/compute-sky.js',
   'node-red/functions/plates-sql.js',
   'setup-wizard/ui.html',
+  'lern-cockpit/ui/fonts.css', // the wizard uses the Lern-Cockpit's fonts
 ];
 
 module.exports = { readAsset, isSea, ASSET_FILES };
