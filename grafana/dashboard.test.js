@@ -86,7 +86,8 @@ test('solar system code: one point per planet, each on its own ring, line of sig
   assert.ok(Math.abs(radius.Earth - 2.95) < 0.1, 'Earth just inside ring 3');
   assert.ok(radius.Pluto > 7 && radius.Pluto < 9, 'Pluto (35.6 AU) between Neptune and its mean orbit');
   assert.deepEqual(option.series.find((s) => s.name === 'Line of sight').data.map((v) => v[1]), [62.2, 135.8]);
-  assert.equal(planets.find((p) => p.name === 'Jupiter').itemStyle.borderColor, '#fade2a');
+  assert.equal(planets.find((p) => p.name === 'Jupiter').itemStyle.borderColor, '#e2a123');
+  assert.equal(planets.find((p) => p.name === 'Neptune').label.formatter, 'Neptun'); // German label, English value for $body
   assert.equal(option.title.text, 'Mauritius - Reunion region');
   assert.match(option.title.subtext, /2026-11-24 11:06 UTC .* M 6\.4/);
   handlers.click({ data: { name: 'Saturn' } });
@@ -99,5 +100,5 @@ test('solar system code: Sun and Moon as $body, and a quake that is not recomput
   assert.deepEqual(toSun[1], [0, 0], 'ends at the Sun in the middle');
   assert.deepEqual(runSolarCode(ROWS, QUAKE, 'Moon').option.series.find((s) => s.name === 'Line of sight').data, []);
   const onlyEarth = runSolarCode([['Earth', 62.2, 0.987]], QUAKE, 'Mars').option;
-  assert.match(onlyEarth.title.subtext, /still being computed/);
+  assert.match(onlyEarth.title.subtext, /noch berechnet/);
 });

@@ -35,27 +35,47 @@ const DS = { type: 'mysql', uid: '${ds}' };
 const ECHARTS_PLUGIN = 'volkovlabs-echarts-panel';
 const target = (sql) => ({ refId: 'A', datasource: DS, editorMode: 'code', rawQuery: true, format: 'table', rawSql: sql });
 
-const QUAKE_COLOR = 'red';
-const CONTROL_COLOR = 'text';
-const PLATE_COLOR = '#5794f2';
+// Sunny Side Up colours (the Lern-Cockpit's palette), in mid tones that stay readable in Grafana's
+// light AND dark theme: rose = earthquakes, sea = control events (amber tints: see Z_COLORS, DIFF_TINT).
+const ROSE = '#c2405a';
+const SEA = '#3a8aa1';
+const QUAKE_COLOR = ROSE;
+const CONTROL_COLOR = SEA;
+const PLATE_COLOR = SEA;
+
+// The database stores English names (zodiac_sign, body, aspect). Grafana shows them in German via
+// value mappings, so the SQL in queries.sql stays as it is.
+const DE = {
+  Aries: 'Widder', Taurus: 'Stier', Gemini: 'Zwillinge', Cancer: 'Krebs', Leo: 'Löwe', Virgo: 'Jungfrau',
+  Libra: 'Waage', Scorpio: 'Skorpion', Sagittarius: 'Schütze', Capricorn: 'Steinbock', Aquarius: 'Wassermann', Pisces: 'Fische',
+  Sun: 'Sonne', Moon: 'Mond', Mercury: 'Merkur', Venus: 'Venus', Mars: 'Mars', Jupiter: 'Jupiter', Saturn: 'Saturn',
+  Uranus: 'Uranus', Neptune: 'Neptun', Pluto: 'Pluto', Earth: 'Erde',
+  conjunction: 'Konjunktion', sextile: 'Sextil', square: 'Quadrat', trine: 'Trigon', opposition: 'Opposition',
+};
+const BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+const SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+/** Exact value -> German, e.g. "Aries" -> "Widder". */
+const valueMapping = (names) => ({ type: 'value', options: Object.fromEntries(names.map((n, i) => [n, { text: DE[n], index: i }])) });
+/** "Sagittarius 13.8° R" -> "Schütze 13.8° R" (regex mapping, $1 = the rest of the text). */
+const signTextMappings = SIGNS.map((n, i) => ({ type: 'regex', options: { pattern: `^${n} (.*)$`, result: { text: `${DE[n]} $1`, index: i } } }));
 
 // quakes_pct / control_pct get the same names and colors everywhere
 const comparisonOverrides = [
   { matcher: { id: 'byName', options: 'quakes_pct' }, properties: [
-    { id: 'displayName', value: 'Earthquakes' },
+    { id: 'displayName', value: 'Erdbeben' },
     { id: 'color', value: { mode: 'fixed', fixedColor: QUAKE_COLOR } }] },
   { matcher: { id: 'byName', options: 'control_pct' }, properties: [
-    { id: 'displayName', value: 'Control (same place, random time)' },
+    { id: 'displayName', value: 'Kontrolle (gleicher Ort, zufällige Zeit)' },
     { id: 'color', value: { mode: 'fixed', fixedColor: CONTROL_COLOR } }] },
 ];
 
-function barChart(id, title, description, sql, xField, gridPos) {
+function barChart(id, title, description, sql, xField, gridPos, { rotate = 0 } = {}) {
   return {
     id, type: 'barchart', title, description, gridPos, datasource: DS, targets: [target(sql)],
     fieldConfig: { defaults: { unit: 'percent', decimals: 1, min: 0, custom: { fillOpacity: 80, lineWidth: 0 } }, overrides: comparisonOverrides },
     options: {
       xField, orientation: 'auto', groupWidth: 0.75, barWidth: 0.9, showValue: 'never', stacking: 'none',
-      xTickLabelRotation: 0, legend: { showLegend: true, displayMode: 'list', placement: 'bottom' },
+      xTickLabelRotation: rotate, legend: { showLegend: true, displayMode: 'list', placement: 'bottom' },
       tooltip: { mode: 'multi', sort: 'none' },
     },
   };
@@ -83,24 +103,22 @@ function canvasElements() {
   rect('Title', field('selection'), box(1, 2, 20, 20), { size: 14, color: 'text' });
   rect('Place', field('place'), box(1, 14, 40, 18), { size: 20 });
   rect('Magnitude label', fixed('Magnitude'), box(43, 2, 12, 12), { size: 12, color: 'text' });
-  rect('Magnitude', field('magnitude'), box(43, 12, 12, 20), { size: 26, color: 'red' });
-  rect('Depth label', fixed('Depth km'), box(56, 2, 12, 12), { size: 12, color: 'text' });
+  rect('Magnitude', field('magnitude'), box(43, 12, 12, 20), { size: 26, color: ROSE });
+  rect('Depth label', fixed('Tiefe km'), box(56, 2, 12, 12), { size: 12, color: 'text' });
   rect('Depth', field('depth_km'), box(56, 12, 12, 20), { size: 22 });
-  rect('Moon phase label', fixed('Moon phase °'), box(69, 2, 12, 12), { size: 12, color: 'text' });
+  rect('Moon phase label', fixed('Mondphase °'), box(69, 2, 12, 12), { size: 12, color: 'text' });
   rect('Moon phase', field('moon_phase_deg'), box(69, 12, 12, 20), { size: 22 });
-  rect('Time label', fixed('Time (UTC)'), box(82, 2, 17, 12), { size: 12, color: 'text' });
+  rect('Time label', fixed('Zeit (UTC)'), box(82, 2, 17, 12), { size: 12, color: 'text' });
   rect('Time', field('time_utc'), box(82, 12, 17, 20), { size: 14 });
 
   // body cards: 2 rows x 5
-  const bodies = [
-    ['Sun', '☉'], ['Moon', '☽'], ['Mercury', '☿'], ['Venus', '♀'], ['Mars', '♂'],
-    ['Jupiter', '♃'], ['Saturn', '♄'], ['Uranus', '♅'], ['Neptune', '♆'], ['Pluto', '♇'],
-  ];
+  const symbols = ['☉', '☽', '☿', '♀', '♂', '♃', '♄', '♅', '♆', '♇'];
+  const bodies = BODIES.map((name, i) => [name, symbols[i]]);
   bodies.forEach(([name, symbol], i) => {
     const left = 1 + (i % 5) * 19.8;
     const top = i < 5 ? 38 : 69;
     rect(`${name} card`, fixed(''), box(left, top, 18.6, 28), { bg: 'rgba(128,128,128,0.08)', border: 'rgba(128,128,128,0.35)' });
-    rect(`${name} label`, fixed(`${symbol} ${name}`), box(left, top + 2, 18.6, 11), { size: 14, color: 'text' });
+    rect(`${name} label`, fixed(`${symbol} ${DE[name]}`), box(left, top + 2, 18.6, 11), { size: 14, color: 'text' });
     rect(`${name} value`, field(name), box(left, top + 12, 18.6, 14), { size: 18 });
   });
   return els;
@@ -109,12 +127,18 @@ function canvasElements() {
 // ---------------------------------------------------------------------------
 // Dashboard
 // ---------------------------------------------------------------------------
-const custom = (name, label, values, current, description) => ({
-  type: 'custom', name, label, description, query: values.join(','), multi: false, includeAll: false,
-  allowCustomValue: false, // only values from the list – a crafted link must not put its own text into the SQL
-  current: { text: current, value: current },
-  options: values.map((v) => ({ text: v, value: v, selected: v === current })),
-});
+/** values: plain strings, or [shown text, value] pairs (the value goes into the SQL, the text is German). */
+const custom = (name, label, values, current, description) => {
+  const pairs = values.map((v) => (Array.isArray(v) ? v : [v, v]));
+  const shown = pairs.find(([, v]) => v === current)[0];
+  return {
+    type: 'custom', name, label, description, multi: false, includeAll: false,
+    query: pairs.map(([t, v]) => (t === v ? v : `${t} : ${v}`)).join(','),
+    allowCustomValue: false, // only values from the list – a crafted link must not put its own text into the SQL
+    current: { text: shown, value: current },
+    options: pairs.map(([text, value]) => ({ text, value, selected: value === current })),
+  };
+};
 
 // Clicking a quake on the map reopens this dashboard with var-event=<id>, switches $view to the solar
 // system (only has an effect in the v2 layout, see dynamic-layout.js) and keeps the other choices.
@@ -122,21 +146,30 @@ const QUAKE_LINK = '/d/${__dashboard.uid}?var-event=${__data.fields.event_id}&va
   '&${ds:queryparam}&${minmag:queryparam}&${body:queryparam}&${orb:queryparam}&${__url_time_range}';
 
 // Correlation finder (query 13): Moon only, see the query's comment and tools/korrelation.js
-const CORRELATION_NOTE = 'Is a Moon position more common at earthquakes than at control events (same place, random time)? ' +
-  '"Difference" = how many % more or fewer quakes than chance. z = distance from chance: |z| ≥ 2 happens by chance in 1 of 20 bins, ' +
-  '|z| ≥ 3 in 1 of 370, so with many bins a single |z| of 2 means little. Choose a time range to find an effect, then check it in another. ' +
-  'Aftershocks: "Main shocks only" drops a quake if a stronger one was within 3 days and 300 km. ' +
-  'Only the Moon: the controls lie in the 2 years before each quake, a fair baseline only for things that repeat often in that time. ' +
-  'Full analysis with p-values and a search over everything: npm run korrelation.';
+const CORRELATION_NOTE = 'Kommt eine Mondstellung bei Erdbeben häufiger vor als bei Kontroll-Events (gleicher Ort, zufällige Zeit)? ' +
+  '„Unterschied“ = wie viel % mehr oder weniger Beben als per Zufall. z = Abstand vom Zufall: |z| ≥ 2 kommt per Zufall in 1 von 20 Bereichen vor, ' +
+  '|z| ≥ 3 in 1 von 370. Bei vielen Bereichen bedeutet ein einzelnes |z| von 2 also wenig. Effekt in einem Zeitraum suchen, dann in einem anderen prüfen. ' +
+  'Nachbeben: „Nur Hauptbeben“ lässt ein Beben weg, wenn ein stärkeres innerhalb von 3 Tagen und 300 km war. ' +
+  'Nur der Mond: Die Kontroll-Events liegen in den 2 Jahren vor jedem Beben; das ist nur für Dinge fair, die sich in der Zeit oft wiederholen. ' +
+  'Ganze Auswertung mit p-Werten und Suche über alles: npm run korrelation.';
+// Solid light cell colours (not transparent): Grafana then picks dark text, readable in both themes.
+const ROSE_CELL = '#eba3b1';
+const AMBER_CELL = '#f3d38a';
+const SEA_CELL = '#a9d2de';
+// |z| ≥ 3 rose, 2..3 amber: different hue AND strength (red/orange alone is hard to tell apart with
+// red-green colour blindness). Tinted cell backgrounds keep the text readable in both themes.
 const Z_COLORS = [
-  { type: 'range', options: { from: 3, to: null, result: { color: 'red', index: 0 } } },
-  { type: 'range', options: { from: null, to: -3, result: { color: 'red', index: 1 } } },
-  { type: 'range', options: { from: 2, to: 3, result: { color: 'orange', index: 2 } } },
-  { type: 'range', options: { from: -3, to: -2, result: { color: 'orange', index: 3 } } },
+  { type: 'range', options: { from: 3, to: null, result: { color: ROSE_CELL, index: 0 } } },
+  { type: 'range', options: { from: null, to: -3, result: { color: ROSE_CELL, index: 1 } } },
+  { type: 'range', options: { from: 2, to: 3, result: { color: AMBER_CELL, index: 2 } } },
+  { type: 'range', options: { from: -3, to: -2, result: { color: AMBER_CELL, index: 3 } } },
 ];
+// "Unterschied": a neutral number, so no red/green "bad/good". Sea tint = fewer quakes, amber tint = more.
+const DIFF_TINT = { mode: 'absolute', steps: [{ color: SEA_CELL, value: null }, { color: 'transparent', value: -0.5 }, { color: AMBER_CELL, value: 0.5 }] };
+const NO_DATA = 'Noch keine Beben – im Setup „Erdbeben laden“ klicken oder 5 Minuten warten';
 const hidden = (name) => ({ matcher: { id: 'byName', options: name }, properties: [{ id: 'custom.hideFrom', value: { viz: true, legend: true, tooltip: false } }] });
 
-const COMPARE_NOTE = 'Red = earthquakes, grey = control events (same places, random times). Only the difference between them matters.';
+const COMPARE_NOTE = 'Rosa = Erdbeben, blau = Kontroll-Events (gleiche Orte, zufällige Zeiten). Nur der Unterschied zwischen beiden zählt.';
 
 /**
  * @param {{dsUid?:string, dsName?:string, uid?:string, title?:string, tablePrefix?:string}} [opts]
@@ -150,53 +183,48 @@ const Q = Object.fromEntries(Object.entries(loadQueries()).map(([k, sql]) => [k,
 const dashboard = {
   uid,
   title,
-  tags: ['earthquakes', 'planets'],
+  tags: ['erdbeben', 'planeten'],
   timezone: 'utc',
   editable: true,
   refresh: '5m',
   time: { from: 'now-2y', to: 'now' },
   schemaVersion: 39,
   templating: { list: [
-    { type: 'datasource', name: 'ds', label: 'Data source', query: 'mysql', hide: 0,
+    { type: 'datasource', name: 'ds', label: 'Datenquelle', query: 'mysql', hide: 0,
       ...(dsUid ? { current: { text: dsName || dsUid, value: dsUid } } : {}) },
-    custom('minmag', 'Min. magnitude', ['4.5', '5', '6', '7'], '4.5'),
-    custom('body', 'Body', ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'], 'Moon'),
-    custom('orb', 'Aspect orb °', ['1', '2', '4', '8'], '8'),
-    { type: 'custom', name: 'metric', label: 'Correlation', multi: false, includeAll: false, allowCustomValue: false, hide: 0,
-      query: 'Moon phase : moon-phase,Moon height above the quake region : moon-altitude,Moon distance : moon-distance',
-      current: { text: 'Moon phase', value: 'moon-phase' },
-      options: [['Moon phase', 'moon-phase'], ['Moon height above the quake region', 'moon-altitude'], ['Moon distance', 'moon-distance']]
-        .map(([text, value]) => ({ text, value, selected: value === 'moon-phase' })) },
-    custom('step', 'Step °', ['15', '30', '45', '60'], '30'),
-    { type: 'custom', name: 'aftershocks', label: 'Aftershocks', multi: false, includeAll: false, allowCustomValue: false, hide: 0,
-      query: 'Main shocks only : main,All quakes : keep', current: { text: 'Main shocks only', value: 'main' },
-      options: [{ text: 'Main shocks only', value: 'main', selected: true }, { text: 'All quakes', value: 'keep', selected: false }] },
+    custom('minmag', 'Mindest-Magnitude', ['4.5', '5', '6', '7'], '4.5'),
+    custom('body', 'Himmelskörper', BODIES.map((b) => [DE[b], b]), 'Moon'),
+    custom('orb', 'Orbis °', ['1', '2', '4', '8'], '8'),
+    { ...custom('metric', 'Zusammenhang', [['Mondphase', 'moon-phase'], ['Mondhöhe über der Bebenregion', 'moon-altitude'], ['Mondentfernung', 'moon-distance']], 'moon-phase'), hide: 0 },
+    custom('step', 'Schritt °', ['15', '30', '45', '60'], '30'),
+    { ...custom('aftershocks', 'Nachbeben', [['Nur Hauptbeben', 'main'], ['Alle Beben', 'keep']], 'main'), hide: 0 },
     // hidden; set by the map's data link. Empty = latest quake (queries 6 and 10)
-    { type: 'textbox', name: 'event', label: 'Selected quake', query: '', current: { text: '', value: '' }, hide: 2 },
+    { type: 'textbox', name: 'event', label: 'Gewähltes Beben', query: '', current: { text: '', value: '' }, hide: 2 },
     // Earth map or solar system. Hidden here (side by side); grafana/dynamic-layout.js shows it and
     // hides one of the two rows, where Grafana supports dynamic dashboards.
-    { type: 'custom', name: 'view', label: 'View', query: 'Earth map : earth,Solar system : solar', multi: false, includeAll: false, hide: 2,
-      current: { text: 'Earth map', value: 'earth' },
-      options: [{ text: 'Earth map', value: 'earth', selected: true }, { text: 'Solar system', value: 'solar', selected: false }] },
+    { ...custom('view', 'Ansicht', [['Erdkarte', 'earth'], ['Sonnensystem', 'solar']], 'earth'), hide: 2 },
   ] },
   links: [{
-    type: 'link', title: 'Latest quake', icon: 'sync', tooltip: 'Show the sky at the latest earthquake again',
+    type: 'link', title: 'Neuestes Beben', icon: 'sync', tooltip: 'Wieder den Himmel beim neuesten Erdbeben zeigen',
     url: `/d/${uid}?var-event=&\${ds:queryparam}&\${minmag:queryparam}&\${body:queryparam}&\${orb:queryparam}&\${view:queryparam}`,
     keepTime: true, includeVars: false, targetBlank: false, asDropdown: false, tags: [],
   }],
   panels: [
     {
       id: 1, type: 'stat', title: 'Pipeline', gridPos: { x: 0, y: 0, w: 24, h: 4 }, datasource: DS, targets: [target(Q[7])],
-      description: 'Events stored in the database. "pending" = waiting for Node-RED to calculate the planet positions (astronomy-engine).',
-      fieldConfig: { defaults: { color: { mode: 'fixed', fixedColor: 'text' } }, overrides: [
-        { matcher: { id: 'byName', options: 'pending' }, properties: [{ id: 'thresholds', value: { mode: 'absolute', steps: [{ color: 'green', value: null }, { color: 'orange', value: 1 }] } }, { id: 'color', value: { mode: 'thresholds' } }] }] },
+      description: 'Events in der Datenbank. „warten“ = Node-RED hat die Planetenpositionen noch nicht berechnet (astronomy-engine).',
+      fieldConfig: { defaults: { color: { mode: 'fixed', fixedColor: 'text' }, noValue: '0' }, overrides: [
+        { matcher: { id: 'byName', options: 'quakes' }, properties: [{ id: 'displayName', value: 'Erdbeben' }] },
+        { matcher: { id: 'byName', options: 'controls' }, properties: [{ id: 'displayName', value: 'Kontrollen' }] },
+        { matcher: { id: 'byName', options: 'pending' }, properties: [{ id: 'displayName', value: 'warten' }, { id: 'thresholds', value: { mode: 'absolute', steps: [{ color: 'green', value: null }, { color: 'orange', value: 1 }] } }, { id: 'color', value: { mode: 'thresholds' } }] }] },
       options: { reduceOptions: { calcs: ['lastNotNull'], fields: '', values: false }, colorMode: 'value', graphMode: 'none', textMode: 'value_and_name', justifyMode: 'center', orientation: 'vertical' },
     },
     {
-      id: 2, type: 'canvas', title: 'Sky at the selected earthquake (latest if none)', gridPos: { x: 0, y: 4, w: 24, h: 10 }, datasource: DS, targets: [target(Q[6])],
-      description: 'Zodiac position of every body when the selected quake happened. Click a quake on the map to select it; ' +
-        '"Latest quake" (top right) goes back to the most recent one. R = retrograde.',
-      fieldConfig: { defaults: {}, overrides: [] },
+      id: 2, type: 'canvas', title: 'Himmel beim gewählten Erdbeben (sonst beim neuesten)', gridPos: { x: 0, y: 4, w: 24, h: 10 }, datasource: DS, targets: [target(Q[6])],
+      description: 'Tierkreis-Stellung jedes Himmelskörpers, als das gewählte Beben passierte. Ein Beben auf der Karte anklicken, um es zu wählen; ' +
+        '„Neuestes Beben“ (oben rechts) springt zurück zum jüngsten. R = rückläufig.',
+      fieldConfig: { defaults: { mappings: signTextMappings,
+      noValue: NO_DATA }, overrides: [] },
       options: { inlineEditing: true, showAdvancedTypes: true, panZoom: false, infinitePan: false, root: {
         type: 'frame', name: 'Element root', elements: canvasElements(),
         background: { color: { fixed: 'transparent' } }, border: { color: { fixed: 'dark-green' } },
@@ -204,13 +232,18 @@ const dashboard = {
       } },
     },
     {
-      id: 3, type: 'geomap', title: 'Earthquakes (M ≥ $minmag)', gridPos: { x: 0, y: 14, w: 14, h: 14 }, datasource: DS,
+      id: 3, type: 'geomap', title: 'Erdbeben (M ≥ $minmag)', gridPos: { x: 0, y: 14, w: 14, h: 14 }, datasource: DS,
       targets: [target(Q[1]), { ...target(Q[8]), refId: 'B' }, { ...target(Q[10]), refId: 'C' }],
-      description: 'Red dots: earthquakes. Blue lines: boundaries of the tectonic plates (PB2002, loaded by Node-RED). ' +
-        'White ring: the quake shown in the sky panel above. Click a quake, then "Show the sky at this quake".',
+      description: 'Rote Punkte: Erdbeben. Blaue Linien: Grenzen der tektonischen Platten (PB2002, von Node-RED geladen). ' +
+        'Weißer Ring: das Beben, das oben im Himmel-Panel gezeigt wird. Ein Beben anklicken, dann „Himmel bei diesem Beben zeigen“.',
       fieldConfig: { defaults: { color: { mode: 'continuous-YlRd' }, decimals: 1,
-        links: [{ title: 'Show the sky at this quake', url: QUAKE_LINK, oneClick: true }] }, overrides: [
-        { matcher: { id: 'byName', options: 'event_id' }, properties: [{ id: 'displayName', value: 'Event ID' }, { id: 'decimals', value: 0 }] },
+        links: [{ title: 'Himmel bei diesem Beben zeigen', url: QUAKE_LINK, oneClick: true }] }, overrides: [
+        { matcher: { id: 'byName', options: 'event_id' }, properties: [{ id: 'displayName', value: 'Event-ID' }, { id: 'decimals', value: 0 }] },
+        { matcher: { id: 'byName', options: 'time' }, properties: [{ id: 'displayName', value: 'Zeit' }] },
+        { matcher: { id: 'byName', options: 'place' }, properties: [{ id: 'displayName', value: 'Ort' }] },
+        { matcher: { id: 'byName', options: 'magnitude' }, properties: [{ id: 'displayName', value: 'Magnitude' }] },
+        { matcher: { id: 'byName', options: 'depth_km' }, properties: [{ id: 'displayName', value: 'Tiefe km' }] },
+        { matcher: { id: 'byName', options: 'moon_phase_deg' }, properties: [{ id: 'displayName', value: 'Mondphase °' }] },
       ] },
       options: {
         view: { id: 'zero', lat: 0, lon: 0, zoom: 1, allLayers: true },
@@ -218,7 +251,7 @@ const dashboard = {
         tooltip: { mode: 'details' },
         basemap: { type: 'default', name: 'Basemap', config: {} },
         layers: [{
-          type: 'markers', name: 'Plate boundaries', tooltip: false,
+          type: 'markers', name: 'Plattengrenzen', tooltip: false,
           filterData: { id: 'byRefId', options: 'B' },
           location: { mode: 'coords', latitude: 'latitude', longitude: 'longitude' },
           config: { showLegend: false, style: {
@@ -227,7 +260,7 @@ const dashboard = {
             opacity: 0.8, symbol: { mode: 'fixed', fixed: 'img/icons/marker/circle.svg' },
           } },
         }, {
-          type: 'markers', name: 'Earthquakes', tooltip: true,
+          type: 'markers', name: 'Erdbeben', tooltip: true,
           filterData: { id: 'byRefId', options: 'A' },
           location: { mode: 'coords', latitude: 'latitude', longitude: 'longitude' },
           config: { showLegend: true, style: {
@@ -236,7 +269,7 @@ const dashboard = {
             opacity: 0.6, symbol: { mode: 'fixed', fixed: 'img/icons/marker/circle.svg' },
           } },
         }, {
-          type: 'markers', name: 'Selected quake', tooltip: false,
+          type: 'markers', name: 'Gewähltes Beben', tooltip: false,
           filterData: { id: 'byRefId', options: 'C' },
           location: { mode: 'coords', latitude: 'latitude', longitude: 'longitude' },
           config: { showLegend: false, style: {
@@ -247,60 +280,66 @@ const dashboard = {
       },
     },
     {
-      id: 9, type: ECHARTS_PLUGIN, title: 'Solar system at the selected quake', gridPos: { x: 14, y: 14, w: 10, h: 14 },
+      id: 9, type: ECHARTS_PLUGIN, title: 'Sonnensystem beim gewählten Beben', gridPos: { x: 14, y: 14, w: 10, h: 14 },
       datasource: DS, targets: [target(Q[11]), { ...target(Q[12]), refId: 'B' }],
-      description: 'The planets around the Sun when the selected quake happened, seen from above (north up). ' +
-        'Angle = longitude seen from the Sun. Not to scale: every orbit has its own ring; real distances in the tooltip. ' +
-        'Dashed line: from the Earth to the selected body ($body), the direction we see it in. Click a planet to select it. ' +
-        'Needs the Business Charts plugin; code in grafana/solar-system.echarts.js.',
+      description: 'Die Planeten um die Sonne, als das gewählte Beben passierte, von oben gesehen (Norden oben). ' +
+        'Winkel = Länge von der Sonne aus gesehen. Nicht maßstäblich: Jede Bahn hat ihren eigenen Ring; echte Abstände im Tooltip. ' +
+        'Gestrichelte Linie: von der Erde zum gewählten Himmelskörper (${body:text}), die Richtung, in der wir ihn sehen. Planet anklicken, um ihn zu wählen. ' +
+        'Braucht das Plugin Business Charts; Code in grafana/solar-system.echarts.js.',
       options: { editorMode: 'code', getOption: readAsset('grafana/solar-system.echarts.js'), renderer: 'canvas', map: 'none' },
     },
     {
-      id: 8, type: 'barchart', title: 'Earthquakes per tectonic plate (M ≥ $minmag)', gridPos: { x: 16, y: 28, w: 8, h: 10 },
+      id: 8, type: 'barchart', title: 'Erdbeben pro tektonischer Platte (M ≥ $minmag)', gridPos: { x: 16, y: 28, w: 8, h: 10 },
       datasource: DS, targets: [target(Q[9])],
-      description: 'Number of quakes in the time range on each plate (the 15 plates with the most). ' +
-        'Most quakes happen where plates meet, so plates with long, active boundaries lead.',
+      description: 'Zahl der Beben im Zeitraum auf jeder Platte (die 15 mit den meisten). ' +
+        'Die meisten Beben passieren, wo Platten aneinanderstoßen; Platten mit langen, aktiven Grenzen liegen vorn.',
       fieldConfig: { defaults: { decimals: 0, min: 0, color: { mode: 'fixed', fixedColor: QUAKE_COLOR }, custom: { fillOpacity: 80, lineWidth: 0 } },
-        overrides: [{ matcher: { id: 'byName', options: 'quakes' }, properties: [{ id: 'displayName', value: 'Earthquakes' }] }] },
+        overrides: [{ matcher: { id: 'byName', options: 'quakes' }, properties: [{ id: 'displayName', value: 'Erdbeben' }] }] },
       options: {
         xField: 'plate', orientation: 'horizontal', groupWidth: 0.75, barWidth: 0.8, showValue: 'auto', stacking: 'none',
         xTickLabelRotation: 0, legend: { showLegend: false, displayMode: 'list', placement: 'bottom' },
         tooltip: { mode: 'single', sort: 'none' },
       },
     },
-    barChart(4, 'Moon phase: earthquakes vs. control', COMPARE_NOTE, Q[2], 'phase', { x: 0, y: 28, w: 8, h: 10 }),
-    barChart(5, 'Zodiac sign of $body: earthquakes vs. control', COMPARE_NOTE, Q[3], 'sign', { x: 8, y: 28, w: 8, h: 10 }),
-    barChart(6, 'Moon above / below the horizon at the quake location', COMPARE_NOTE, Q[5], 'moon', { x: 0, y: 38, w: 8, h: 10 }),
+    barChart(4, 'Mondphase: Erdbeben vs. Kontrolle', COMPARE_NOTE, Q[2], 'phase', { x: 0, y: 28, w: 8, h: 10 }, { rotate: -45 }),
+    barChart(5, 'Tierkreiszeichen von ${body:text}: Erdbeben vs. Kontrolle', COMPARE_NOTE, Q[3], 'sign', { x: 8, y: 28, w: 8, h: 10 }, { rotate: -45 }),
+    barChart(6, 'Mond über / unter dem Horizont am Bebenort', COMPARE_NOTE, Q[5], 'moon', { x: 0, y: 38, w: 8, h: 10 }),
     {
-      id: 7, type: 'table', title: 'Aspects that differ most (orb ≤ $orb°)', gridPos: { x: 8, y: 38, w: 16, h: 10 }, datasource: DS, targets: [target(Q[4])],
-      description: 'Share of events that had each aspect. Only aspects seen at least 30 times are listed. With many aspects, some differences are expected by chance.',
-      fieldConfig: { defaults: { decimals: 1 }, overrides: [
+      id: 7, type: 'table', title: 'Aspekte mit dem größten Unterschied (Orbis ≤ $orb°)', gridPos: { x: 8, y: 38, w: 16, h: 10 }, datasource: DS, targets: [target(Q[4])],
+      description: 'Anteil der Events mit diesem Aspekt. Nur Aspekte, die mindestens 30-mal vorkommen. Bei so vielen Aspekten sind einige Unterschiede schon per Zufall zu erwarten.',
+      fieldConfig: { defaults: { decimals: 1, noValue: NO_DATA }, overrides: [
+        { matcher: { id: 'byName', options: 'body_a' }, properties: [{ id: 'displayName', value: 'Körper 1' }, { id: 'mappings', value: [valueMapping(BODIES)] }] },
+        { matcher: { id: 'byName', options: 'aspect' }, properties: [{ id: 'displayName', value: 'Aspekt' }, { id: 'mappings', value: [valueMapping(['conjunction', 'sextile', 'square', 'trine', 'opposition'])] }] },
+        { matcher: { id: 'byName', options: 'body_b' }, properties: [{ id: 'displayName', value: 'Körper 2' }, { id: 'mappings', value: [valueMapping(BODIES)] }] },
         ...comparisonOverrides,
+        { matcher: { id: 'byName', options: 'control_pct' }, properties: [{ id: 'displayName', value: 'Kontrolle' }] },
         { matcher: { id: 'byRegexp', options: '.*_pct' }, properties: [{ id: 'unit', value: 'percent' }] },
         { matcher: { id: 'byName', options: 'diff_pct' }, properties: [
-          { id: 'displayName', value: 'Difference' },
-          { id: 'custom.cellOptions', value: { type: 'color-text' } },
-          { id: 'color', value: { mode: 'continuous-RdYlGr' } }] },
-        { matcher: { id: 'byName', options: 'n' }, properties: [{ id: 'displayName', value: 'Count' }, { id: 'decimals', value: 0 }] },
+          { id: 'displayName', value: 'Unterschied' },
+          { id: 'thresholds', value: DIFF_TINT }, { id: 'color', value: { mode: 'thresholds' } },
+          { id: 'custom.cellOptions', value: { type: 'color-background', mode: 'basic' } }] },
+        { matcher: { id: 'byName', options: 'n' }, properties: [{ id: 'displayName', value: 'Anzahl' }, { id: 'decimals', value: 0 }] },
       ] },
       options: { showHeader: true, cellHeight: 'sm' },
     },
     {
-      ...barChart(10, 'Correlation finder: ${metric:text} (M ≥ $minmag, ${aftershocks:text})', CORRELATION_NOTE, Q[13], 'bin', { x: 0, y: 48, w: 12, h: 11 }),
+      ...barChart(10, 'Zusammenhang-Finder: ${metric:text} (M ≥ $minmag, ${aftershocks:text})', CORRELATION_NOTE, Q[13], 'bin', { x: 0, y: 48, w: 12, h: 11 }, { rotate: -45 }),
       fieldConfig: { defaults: { unit: 'percent', decimals: 1, min: 0, custom: { fillOpacity: 80, lineWidth: 0 } },
         overrides: [...comparisonOverrides, hidden('diff_pct'), hidden('quakes'), hidden('z')] },
     },
     {
-      id: 11, type: 'table', title: 'Correlation finder: numbers (${metric:text}, ${step}° steps)', gridPos: { x: 12, y: 48, w: 12, h: 11 },
+      id: 11, type: 'table', title: 'Zusammenhang-Finder: Zahlen (${metric:text}, Schritte von ${step}°)', gridPos: { x: 12, y: 48, w: 12, h: 11 },
       datasource: DS, targets: [target(Q[13])], description: CORRELATION_NOTE,
       fieldConfig: { defaults: { decimals: 1 }, overrides: [
         ...comparisonOverrides,
-        { matcher: { id: 'byName', options: 'bin' }, properties: [{ id: 'displayName', value: 'Range' }] },
+        { matcher: { id: 'byName', options: 'bin' }, properties: [{ id: 'displayName', value: 'Bereich' }] },
         { matcher: { id: 'byName', options: 'quakes_pct' }, properties: [{ id: 'unit', value: 'percent' }] },
-        { matcher: { id: 'byName', options: 'control_pct' }, properties: [{ id: 'unit', value: 'percent' }, { id: 'displayName', value: 'Control' }] },
-        { matcher: { id: 'byName', options: 'diff_pct' }, properties: [{ id: 'displayName', value: 'Difference' }, { id: 'unit', value: 'percent' }, { id: 'decimals', value: 0 }] },
-        { matcher: { id: 'byName', options: 'quakes' }, properties: [{ id: 'displayName', value: 'Quakes' }, { id: 'decimals', value: 0 }] },
-        // |z| < 2 stays neutral (no colour), 2..3 orange, >= 3 red
+        { matcher: { id: 'byName', options: 'control_pct' }, properties: [{ id: 'unit', value: 'percent' }, { id: 'displayName', value: 'Kontrolle' }] },
+        { matcher: { id: 'byName', options: 'diff_pct' }, properties: [{ id: 'displayName', value: 'Unterschied' }, { id: 'unit', value: 'percent' }, { id: 'decimals', value: 0 },
+          { id: 'thresholds', value: DIFF_TINT }, { id: 'color', value: { mode: 'thresholds' } },
+          { id: 'custom.cellOptions', value: { type: 'color-background', mode: 'basic' } }] },
+        { matcher: { id: 'byName', options: 'quakes' }, properties: [{ id: 'displayName', value: 'Beben' }, { id: 'decimals', value: 0 }] },
+        // |z| < 2 stays neutral (no colour), 2..3 amber, >= 3 rose
         { matcher: { id: 'byName', options: 'z' }, properties: [
           { id: 'mappings', value: Z_COLORS },
           { id: 'thresholds', value: { mode: 'absolute', steps: [{ color: 'transparent', value: null }] } },

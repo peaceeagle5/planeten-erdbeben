@@ -23,8 +23,8 @@ WHERE kind = 'earthquake' AND $__timeFilter(time_utc) AND magnitude >= CAST(${mi
 -- =====================================================================
 -- 2) Bar chart: quakes vs. control by Moon phase (8 phases)
 -- =====================================================================
-SELECT ELT(bin + 1, 'New', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
-                    'Full', 'Waning gibbous', 'Last quarter', 'Waning crescent') AS phase,
+SELECT ELT(bin + 1, 'Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond',
+                    'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel') AS phase,
        quakes_pct, control_pct
 FROM (
   SELECT FLOOR(MOD(moon_phase_deg + 22.5, 360) / 45) AS bin,
@@ -39,23 +39,27 @@ ORDER BY bin;
 -- =====================================================================
 -- 3) Bar chart: zodiac sign of the selected body ($body), quakes vs. control
 -- =====================================================================
-SELECT bp.zodiac_sign AS sign,
+SELECT ELT(FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+                 'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'),
+           'Widder','Stier','Zwillinge','Krebs','Löwe','Jungfrau',
+           'Waage','Skorpion','Schütze','Steinbock','Wassermann','Fische') AS sign,
        100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,
        100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct
 FROM body_positions bp
 JOIN events e ON e.id = bp.event_id
 WHERE bp.body = ${body:sqlstring} AND e.magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))
 GROUP BY bp.zodiac_sign
-ORDER BY FIELD(sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
-                     'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces');
+ORDER BY FIELD(bp.zodiac_sign, 'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+                              'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces');
 
 -- =====================================================================
 -- 4) Table: aspects that differ most between quakes and controls
 --    pct = share of events that had this aspect within $orb degrees
+--    Three columns (body_a, aspect, body_b) so Grafana can show each word in German.
 -- =====================================================================
-SELECT aspect, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n
+SELECT body_a, aspect, body_b, quakes_pct, control_pct, quakes_pct - control_pct AS diff_pct, n
 FROM (
-  SELECT CONCAT(a.body_a, ' ', a.aspect, ' ', a.body_b) AS aspect,
+  SELECT a.body_a, a.aspect, a.body_b,
          100 * SUM(e.kind = 'earthquake') / (SELECT COUNT(*) FROM events
              WHERE kind = 'earthquake' AND sky_computed = 1 AND magnitude >= CAST(${minmag:sqlstring} AS DECIMAL(4,2))) AS quakes_pct,
          100 * SUM(e.kind = 'control') / (SELECT COUNT(*) FROM events
@@ -74,7 +78,7 @@ LIMIT 20;
 -- 5) Bar chart: Moon above vs. below the horizon at the quake location
 --    (tests a local effect rather than a global one)
 -- =====================================================================
-SELECT IF(bp.above_horizon, 'Moon above horizon', 'Moon below horizon') AS moon,
+SELECT IF(bp.above_horizon, 'Mond über dem Horizont', 'Mond unter dem Horizont') AS moon,
        100 * SUM(e.kind = 'earthquake') / SUM(SUM(e.kind = 'earthquake')) OVER () AS quakes_pct,
        100 * SUM(e.kind = 'control')    / SUM(SUM(e.kind = 'control'))    OVER () AS control_pct
 FROM body_positions bp
@@ -86,7 +90,7 @@ GROUP BY bp.above_horizon;
 -- 6) Canvas panel: the selected quake (latest if none) and its sky (one wide row;
 --    bind Canvas text elements to these field names)
 -- =====================================================================
-SELECT IF(${event:sqlstring} = '', 'Latest earthquake', 'Selected earthquake') AS selection,
+SELECT IF(${event:sqlstring} = '', 'Neuestes Erdbeben', 'Gewähltes Erdbeben') AS selection,
   e.time_utc, e.place, e.magnitude, e.depth_km, ROUND(e.moon_phase_deg, 1) AS moon_phase_deg,
   MAX(CASE WHEN bp.body = 'Sun'     THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Sun,
   MAX(CASE WHEN bp.body = 'Moon'    THEN CONCAT(bp.zodiac_sign, ' ', ROUND(bp.degree_in_sign, 1), '°') END) AS Moon,
