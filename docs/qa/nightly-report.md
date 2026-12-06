@@ -33,8 +33,8 @@ Team: reviewer, QA, security, designer. Full findings: `docs/qa/nightly-qa.md`,
 6. The backfill can't load the current year. The dashboard is in English. `npm run node-red` doesn't work (remove it?). The proxy scripts run `npm` as admin.
 7. The planet API reads `date=2026-12-06T12:00` (no time zone) as the server's local time, but `date=2026-12-06` as UTC. Always use UTC?
 8. The cockpit editor catches Tab (Shift+Tab gets out). Add Esc-then-Tab as a way out?
-10. The lesson is in German, and its exercises are Python, while the `lernen/` course is JavaScript. Keep Python, or switch the exercises to JS (the teacher described the Makefile change)?
 9. The planet API listens on all interfaces (now written in the README). Bind it to 127.0.0.1? That would break the Docker exercise in unit 12.
+10. The lesson is in German, and its exercises are Python, while the `lernen/` course is JavaScript. Keep Python, or switch the exercises to JS (the teacher described the Makefile change)?
 
 ## Still open (not done)
 - The local Node-RED still runs the old flow: rerun the wizard to apply the compute-sky fix. I didn't redeploy it at night.
