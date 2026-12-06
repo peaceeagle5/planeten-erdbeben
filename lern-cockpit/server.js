@@ -546,12 +546,18 @@ function readBody(req) {
 /** Read-only view of other project files that the explanations link to (never secrets). */
 function projectFile(relPath) {
   const p = path.resolve(PROJECT, String(relPath || ''));
-  const parts = path.relative(PROJECT, p).split(path.sep);
-  const secret = parts.some((s) => s.startsWith('.env') || s === '.git' || s === 'node_modules' || /cred/i.test(s));
-  if (!inside(PROJECT, p) || secret) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
-  if (!fs.existsSync(p) || !fs.statSync(p).isFile()) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
-  if (fs.statSync(p).size > 500_000) throw new HttpError(413, 'Die Datei ist zu groß für die Anzeige.');
-  return fs.readFileSync(p, 'utf8');
+  const forbidden = () => new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
+  if (!inside(PROJECT, p)) throw forbidden(); // outside the project: don't even say whether it exists
+  if (!fs.existsSync(p)) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
+  // Real path (follows symlinks) and lower case: macOS and Windows treat ".ENV" like ".env".
+  const real = fs.realpathSync(p);
+  const parts = path.relative(fs.realpathSync(PROJECT), real).toLowerCase().split(path.sep);
+  const secret = parts.some((s) => s.startsWith('.env') || s.startsWith('.config') || s === '.git'
+    || s === 'node_modules' || s === 'backup' || /cred/.test(s));
+  if (!inside(fs.realpathSync(PROJECT), real) || secret) throw new HttpError(403, 'Diese Datei wird hier nicht angezeigt.');
+  if (!fs.statSync(real).isFile()) throw new HttpError(404, `Datei nicht gefunden: ${relPath}`);
+  if (fs.statSync(real).size > 500_000) throw new HttpError(413, 'Die Datei ist zu groß für die Anzeige.');
+  return fs.readFileSync(real, 'utf8');
 }
 
 function readWorkFile(relPath) {
