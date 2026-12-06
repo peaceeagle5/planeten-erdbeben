@@ -28,3 +28,12 @@ smoke-uebungen/
 .DS_Store
 .vscode/
 __pycache__/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+target/
+.claude/.backup/
+.claude/settings.local.json
