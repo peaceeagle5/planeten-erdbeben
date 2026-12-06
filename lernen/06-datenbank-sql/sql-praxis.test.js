@@ -44,9 +44,17 @@ test('SQL-Aufgaben', async (t) => {
         if (!/^\s*SELECT\b/i.test(sql) || /;\s*\S/.test(sql)) {
           assert.fail('Bitte genau eine SELECT-Abfrage pro Aufgabe');
         }
+        // Beide Abfragen sehen denselben Stand der Daten, auch wenn Node-RED gerade Beben einträgt
+        // (eine Transaktion mit "Schnappschuss": später eingefügte Zeilen sieht sie nicht).
         let got;
-        try { [got] = await conn.query(sql); } catch (err) { assert.fail(`SQL-Fehler: ${err.message}`); }
-        const [expected] = await conn.query(solution[num]);
+        let expected;
+        await conn.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
+        try {
+          try { [got] = await conn.query(sql); } catch (err) { assert.fail(`SQL-Fehler: ${err.message}`); }
+          [expected] = await conn.query(solution[num]);
+        } finally {
+          await conn.query('COMMIT');
+        }
         const norm = (rows) => rows.map((r) => r.map((v) => (v === null ? null : String(Number.isNaN(Number(v)) ? v : Number(v)))));
         assert.deepEqual(norm(got), norm(expected),
           `Ergebnis weicht ab.\nDeins (erste 3 Zeilen):  ${JSON.stringify(norm(got).slice(0, 3))}\nErwartet (erste 3 Zeilen): ${JSON.stringify(norm(expected).slice(0, 3))}`);
