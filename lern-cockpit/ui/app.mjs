@@ -571,7 +571,7 @@ async function main() {
   term.info('Probier zum Beispiel:  node --test "01-js-werkzeuge/*.test.js"   ·   npm run lernen   ·   hilfe');
   nodeWarning();
   await render();
-  $('termIn').focus();
+  $('termIn').focus({ preventScroll: true }); // on a phone the page starts at the top, not at the terminal
 }
 
 // For the browser tests (scratch scripts call these through the console).

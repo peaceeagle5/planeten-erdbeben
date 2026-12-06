@@ -206,6 +206,15 @@
     nav { max-height: 30vh; border-right: 0; border-bottom: 1px solid var(--line); }
     .where { display: none; }
   }
+  /* Phone width or a short window: the page scrolls as a whole, so explanation/editor/results keep
+     room and the terminal (also a size saved by dragging) can never take the whole screen. */
+  @media (max-width: 820px), (max-height: 640px) {
+    body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .content { flex: none; height: 60vh; min-height: 260px; }
+    .term { max-height: 50vh; }
+    .content code { overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>

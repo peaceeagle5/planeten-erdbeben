@@ -562,9 +562,14 @@ $('install').addEventListener('click', async () => {
   // 2. install, streaming progress
   show('msg-install', 'info', 'Richte ein ... bitte warten.');
   let done = null;
+  let failedMsg = null; // an "error" line from the server
   try {
     // re-read: the tests may have filled the Grafana data source list
     const res = await api('/api/install', config());
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || `Der Setup-Server hat mit Fehler ${res.status} geantwortet.`);
+    }
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
@@ -576,20 +581,28 @@ $('install').addEventListener('click', async () => {
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i); buf = buf.slice(i + 1);
         if (!line) continue;
-        const ev = JSON.parse(line);
+        let ev;
+        try { ev = JSON.parse(line); } catch { logLine(line); continue; } // not a progress line: just show it
         if (ev.type === 'step') { setStep(ev.id, ev.status, ev.message); logLine(`[${ev.id}] ${ev.message}`); }
         else if (ev.type === 'log') logLine(ev.message);
         else if (ev.type === 'error') {
           logLine('FEHLER: ' + ev.message);
           document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
           show('msg-install', 'err', ev.message);
+          failedMsg = ev.message;
         } else if (ev.type === 'done') done = ev;
       }
     }
   } catch (err) {
+    failedMsg = err.message;
     show('msg-install', 'err', err.message);
   }
   $('install').disabled = false;
+  if (!done && !failedMsg) {
+    // the stream ended without "done" and without an error: never leave "bitte warten" standing
+    document.querySelectorAll('.s-running').forEach((li) => { li.className = 's-err'; li.querySelector('.ic').textContent = ICONS.err; });
+    show('msg-install', 'err', 'Die Einrichtung wurde unterbrochen (keine Antwort mehr vom Setup-Programm). Läuft das Setup-Fenster noch? Dann bitte noch einmal „Alles einrichten“ klicken.');
+  }
   if (done) {
     show('msg-install', done.verified === false ? 'warn' : 'ok', 'Einrichtung abgeschlossen.');
     showDone(c, done);
