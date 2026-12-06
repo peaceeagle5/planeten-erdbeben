@@ -28,10 +28,10 @@ class NodeRed {
       });
     } catch (err) {
       const code = err.cause?.code || err.name;
-      if (code === 'ECONNREFUSED') throw new Error(`Unter ${this.url} läuft kein Node-RED. Stimmen IP-Adresse und Port?`);
-      if (code === 'TimeoutError' || code === 'UND_ERR_CONNECT_TIMEOUT') throw new Error(`${this.url} antwortet nicht. Stimmt die IP-Adresse?`);
-      if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${this.url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`);
-      throw new Error(`${this.url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`);
+      if (code === 'ECONNREFUSED') throw new Error(`Unter ${this.url} läuft kein Node-RED. Stimmen IP-Adresse und Port?`, { cause: err });
+      if (code === 'TimeoutError' || code === 'UND_ERR_CONNECT_TIMEOUT') throw new Error(`${this.url} antwortet nicht. Stimmt die IP-Adresse?`, { cause: err });
+      if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${this.url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`, { cause: err });
+      throw new Error(`${this.url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`, { cause: err });
     }
     const text = await res.text();
     let data = text;

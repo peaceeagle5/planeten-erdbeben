@@ -213,7 +213,7 @@ export function createTerminal(opts) {
     const value = els.input.value;
     const word = value.slice(value.lastIndexOf(' ') + 1);
     const before = value.slice(0, value.length - word.length);
-    let matches = [];
+    let matches;
     try {
       ({ matches } = await api('/api/complete', { word }));
     } catch {

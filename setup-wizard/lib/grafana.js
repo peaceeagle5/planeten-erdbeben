@@ -20,9 +20,9 @@ async function call(cfg, method, path, body) {
     });
   } catch (err) {
     const code = err.cause?.code || err.name;
-    if (code === 'ECONNREFUSED') throw new Error(`Unter ${url} läuft kein Grafana. Stimmen IP-Adresse und Port?`);
-    if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`);
-    throw new Error(`${url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`);
+    if (code === 'ECONNREFUSED') throw new Error(`Unter ${url} läuft kein Grafana. Stimmen IP-Adresse und Port?`, { cause: err });
+    if (/bad port/i.test(err.cause?.message || '')) throw new Error(`Port in ${url} ist für Webanfragen gesperrt (z. B. 6000, 10080). Bitte einen anderen Port benutzen.`, { cause: err });
+    throw new Error(`${url} nicht erreichbar (${err.cause?.code || err.cause?.message || err.message}).`, { cause: err });
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) throw new Error('Grafana: Benutzername oder Passwort falsch.');

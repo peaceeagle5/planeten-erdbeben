@@ -161,7 +161,7 @@ async function setupDb(cfg, log) {
     const n = await requeueWithoutHelio(conn, prefix);
     if (n) log(`${n} ältere Events werden neu berechnet (Positionen von der Sonne aus fehlten noch). Das dauert ein paar Minuten.`);
   } catch (err) {
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }
@@ -226,7 +226,7 @@ async function checkTables(cfg) {
     conn = await connect(cfg, true);
     return { prefix, ...checkStructure(await readStructure(conn, cfg.database, prefix), prefix) };
   } catch (err) {
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }
@@ -307,7 +307,7 @@ async function verifyDb(cfg, log) {
     if (n) log(`${n} ältere Events werden neu berechnet.`);
   } catch (err) {
     if (err.tablesIncomplete) throw err;
-    throw new Error(explain(err, cfg));
+    throw new Error(explain(err, cfg), { cause: err });
   } finally {
     if (conn) await conn.end().catch(() => {});
   }

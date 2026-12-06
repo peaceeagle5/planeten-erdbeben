@@ -1,10 +1,19 @@
 # Senior Coder checks – stack-aware: each part only runs if that stack exists.
-.PHONY: install check check-python check-rust audit learn learn-check
+.PHONY: install check check-js check-python check-rust audit learn learn-check
 
 PY_EXCLUDE = ./tests,./.venv,./venv,./learn
 
 install:
-	@if [ -f pyproject.toml ]; then pip install -e ".[dev]"; else echo "(no pyproject.toml – nothing to install)"; fi
+	@if [ -f package.json ]; then npm ci; fi
+	@if [ -f pyproject.toml ]; then pip install -e ".[dev]"; else echo "(no pyproject.toml – Python install skipped)"; fi
+
+# JavaScript: lint, unit tests, and the learning units with their model solutions.
+JS_TESTS = shared/ src/ grafana/ setup-wizard/lib/ lern-cockpit/
+
+check-js:
+	@if [ -f package.json ]; then \
+		npx eslint . && node --test $(JS_TESTS) && LOESUNG=1 npm run --silent lernen; \
+	else echo "(no package.json – JS checks skipped)"; fi
 
 check-python:
 	@if [ -f pyproject.toml ]; then \
@@ -18,11 +27,12 @@ check-rust:
 	else echo "(no rust/ folder – Rust checks skipped)"; fi
 
 # The gate before any code is handed over. Stack step adds more (JS, Kotlin…) here.
-check: check-python check-rust
+check: check-js check-python check-rust
 	@echo "✅ All checks passed"
 
 # Deeper security scan (security agent + CI; needs internet)
 audit:
+	@if [ -f package.json ]; then npm audit --omit=dev --audit-level=high; fi
 	@if [ -f pyproject.toml ]; then bandit -q -r . -x $(PY_EXCLUDE) && pip-audit --skip-editable; fi
 	@if [ -f rust/Cargo.toml ]; then cd rust && cargo audit; fi
 	@echo "✅ Audit done"
