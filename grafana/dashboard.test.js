@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildDashboard } = require('./dashboard-builder');
+const { readAsset } = require('../shared/assets');
 
 const d = buildDashboard({ uid: 'pe-anna', tablePrefix: 'anna_' });
 const panel = (type) => d.panels.find((p) => p.type === type);
@@ -50,7 +51,8 @@ test('solar system panel: Business Charts with planets (A) and title (B) for the
   assert.match(planets, /FROM anna_body_positions/);
   for (const sql of [planets, title]) assert.match(sql, /CAST\(\$\{event:sqlstring\} AS UNSIGNED\)/);
   assert.equal(p.options.editorMode, 'code');
-  assert.equal(p.options.getOption, require('node:fs').readFileSync(require.resolve('./solar-system.echarts.js'), 'utf8'));
+  // readAsset gives LF line endings like the builder; a raw read has CRLF on a Windows checkout
+  assert.equal(p.options.getOption, readAsset('grafana/solar-system.echarts.js'));
 });
 
 /** Runs grafana/solar-system.echarts.js like Business Charts does: new Function('context', code). */
